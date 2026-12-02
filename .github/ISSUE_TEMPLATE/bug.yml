@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report a bug, mathematical discrepancy, or unexpected logical-channel result in paulicert
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report a bug in `paulicert`!
+  - type: textarea
+    id: description
+    attributes:
+      label: Description of the Bug
+      description: A clear and concise description of the bug (e.g. wrong [[n, k, d]], certificate violation, incorrect logical_channel gap, or unexpected decoder behavior).
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal Reproducible Example
+      description: Paste a minimal Python snippet (including the code/preset, channel, p values, and `seed`) that reproduces the issue.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Output of `python -c "import paulicert, qiskit, qiskit_aer, numpy; print(paulicert.__version__, qiskit.__version__, qiskit_aer.__version__, numpy.__version__)"`
+    validations:
+      required: true

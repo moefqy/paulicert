@@ -1,0 +1,23 @@
+name: Feature Proposal
+description: Propose a new code preset, noise channel, certification check, or analysis feature
+title: "[Proposal]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a new feature for `paulicert`, a Qiskit-native library for certifying when Pauli-channel simulation of a stabilizer code is exact.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the proposed feature and how it fits the `_gf2 -> codes -> {certify, decode} -> circuits -> analysis` architecture (`noise` depends only on Qiskit; `plotting` depends on `codes` + `noise`).
+    validations:
+      required: true
+  - type: textarea
+    id: math
+    attributes:
+      label: Mathematical Model
+      description: State the channel Kraus/chi representation, parity-check matrices (H_X, H_Z, or GF(4)), or certificate criterion the feature will implement.
+    validations:
+      required: true

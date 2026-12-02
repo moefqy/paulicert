@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-type:
+    name: Ruff & Mypy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+      - name: Ruff lint
+        run: ruff check .
+      - name: Ruff format check
+        run: ruff format --check .
+      - name: Mypy type check
+        run: mypy src
+      - name: Validate CITATION.cff
+        run: cffconvert --validate
+      - name: Execute and validate Jupyter notebooks
+        run: |
+          python - <<'PY'
+          import glob
+          import nbformat
+          from nbclient import NotebookClient
+
+          for p in sorted(glob.glob("examples/*.ipynb")):
+              nb = nbformat.read(p, as_version=4)
+              nbformat.validate(nb)
+              NotebookClient(
+                  nb,
+                  timeout=180,
+                  kernel_name="python3",
+                  resources={"metadata": {"path": "examples"}},
+              ).execute()
+          PY
+
+  test:
+    name: Pytest (Py ${{ matrix.python-version }}, ${{ matrix.qiskit-spec }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+        qiskit-spec: ["qiskit==2.2.0", "qiskit>=2.2,<3"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install package and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install "${{ matrix.qiskit-spec }}" -e ".[dev]"
+      - name: Run pytest with coverage
+        run: pytest --cov=paulicert --cov-report=term-missing --cov-fail-under=85
+
+  package:
+    name: Build & Twine Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install build tools
+        run: |
+          python -m pip install --upgrade pip
+          pip install build twine "readme-renderer[md]"
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Twine metadata check
+        run: twine check --strict dist/*

@@ -1,0 +1,143 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "paulicert"
+abstract: >-
+  paulicert is a Qiskit-native library for certifying when Pauli-channel
+  simulation of a stabilizer code is exact. Using bit-packed GF(2) linear
+  algebra, it certifies fidelity and full-channel exactness up to large HGP,
+  bivariate bicycle, and Clifford-deformed qLDPC codes, computes minimal
+  selective Pauli-twirling qubit sets, evaluates exact decoded logical
+  superoperators under true vs. Pauli-twirled noise, and runs logical
+  error-rate sweeps with automatic approximation warnings.
+authors:
+  - family-names: "Zuhudi"
+    given-names: "A Muh Mufqi"
+    email: "moefqy@rocketmail.com"
+version: "0.1.0"
+date-released: "2026-12-02"
+license: Apache-2.0
+repository-code: "https://github.com/moefqy/paulicert"
+url: "https://paulicert.moefqy.com"
+keywords:
+  - quantum computing
+  - Qiskit
+  - quantum noise
+  - quantum channels
+  - quantum error correction
+  - stabilizer codes
+references:
+  - type: book
+    authors:
+      - family-names: "Nielsen"
+        given-names: "Michael A."
+      - family-names: "Chuang"
+        given-names: "Isaac L."
+    title: "Quantum Computation and Quantum Information"
+    edition: "10th Anniversary Edition"
+    year: 2010
+    publisher:
+      name: "Cambridge University Press"
+
+  - type: thesis
+    authors:
+      - family-names: "Gottesman"
+        given-names: "Daniel"
+    title: "Stabilizer Codes and Quantum Error Correction"
+    year: 1997
+    institution:
+      name: "California Institute of Technology"
+    notes: "arXiv:quant-ph/9705052"
+
+  - type: article
+    authors:
+      - family-names: "Calderbank"
+        given-names: "A. R."
+      - family-names: "Rains"
+        given-names: "E. M."
+      - family-names: "Shor"
+        given-names: "P. W."
+      - family-names: "Sloane"
+        given-names: "N. J. A."
+    title: "Quantum error correction via codes over GF(4)"
+    journal: "IEEE Transactions on Information Theory"
+    volume: 44
+    year: 1998
+
+  - type: article
+    authors:
+      - family-names: "Geller"
+        given-names: "Michael R."
+      - family-names: "Zhou"
+        given-names: "Zhongyuan"
+    title: "Efficient error models for fault-tolerant architectures and the Pauli twirling approximation"
+    journal: "Physical Review A"
+    volume: 88
+    issue: 1
+    year: 2013
+    doi: "10.1103/PhysRevA.88.012314"
+
+  - type: article
+    authors:
+      - family-names: "Wallman"
+        given-names: "Joel J."
+      - family-names: "Emerson"
+        given-names: "Joseph"
+    title: "Noise tailoring for scalable quantum computation via randomized compiling"
+    journal: "Physical Review A"
+    volume: 94
+    issue: 5
+    year: 2016
+    doi: "10.1103/PhysRevA.94.052325"
+
+  - type: article
+    authors:
+      - family-names: "Beale"
+        given-names: "Stefanie J."
+      - family-names: "Wallman"
+        given-names: "Joel J."
+      - family-names: "Gutiérrez"
+        given-names: "Mauricio"
+      - family-names: "Brown"
+        given-names: "Kenneth R."
+      - family-names: "Laflamme"
+        given-names: "Raymond"
+    title: "Quantum error correction decoheres noise"
+    journal: "Physical Review Letters"
+    volume: 121
+    issue: 19
+    year: 2018
+    doi: "10.1103/PhysRevLett.121.190501"
+
+  - type: article
+    authors:
+      - family-names: "Iverson"
+        given-names: "Joseph K."
+      - family-names: "Preskill"
+        given-names: "John"
+    title: "Coherence in logical quantum channels"
+    journal: "New Journal of Physics"
+    volume: 22
+    issue: 7
+    year: 2020
+    doi: "10.1088/1367-2630/ab8e5c"
+
+  - type: article
+    authors:
+      - family-names: "Bravyi"
+        given-names: "Sergey"
+      - family-names: "Cross"
+        given-names: "Andrew W."
+      - family-names: "Gambetta"
+        given-names: "Jay M."
+      - family-names: "Maslov"
+        given-names: "Dmitri"
+      - family-names: "Rall"
+        given-names: "Patrick"
+      - family-names: "Yoder"
+        given-names: "Theodore J."
+    title: "High-threshold and low-overhead fault-tolerant quantum memory"
+    journal: "Nature"
+    volume: 627
+    year: 2024
+    doi: "10.1038/s41586-024-07107-7"
