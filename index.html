@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation &mdash; paulicert</title>
+  <meta name="description" content="Qiskit-native certification of the Pauli Twirl Approximation, minimal selective twirling, and exact logical channels for stabilizer and qLDPC codes.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="paulicert — Documentation">
+  <meta property="og:description" content="Qiskit-native certification of the Pauli Twirl Approximation, minimal selective twirling, and exact logical channels for stabilizer and qLDPC codes.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="paulicert — Documentation">
+  <meta name="twitter:description" content="Qiskit-native certification of the Pauli Twirl Approximation, minimal selective twirling, and exact logical channels for stabilizer and qLDPC codes.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html" class="active">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb">Documentation</div>
+
+      <h1 class="page-title">paulicert</h1>
+      <p class="page-lead">
+        <strong>Can you trust a Pauli-noise simulation of your quantum error-correcting code?</strong>
+        Large-scale QEC simulations model noise as random Pauli errors (<code>X</code>, <code>Y</code>, <code>Z</code> flips) so stabilizer tableaux run in polynomial time. Physical qubits, however, also suffer <strong>coherent</strong> and non-unital processes &mdash; such as gate over-rotations <code>R_X(&theta;) = exp(&minus;i&theta;X/2)</code> and <code>T1</code> relaxation &mdash; which stabilizer simulators approximate via the <strong>Pauli Twirl Approximation (PTA)</strong>, replacing <code>R_X(&theta;)</code> with a stochastic <code>X</code> flip of probability <code>p = sin&sup2;(&theta;/2)</code>. <code>paulicert</code> is a Qiskit-native library that certifies when that Pauli replacement is exact, quantifies the exact logical-channel discrepancy when it fails, and finds the minimum subset of qubits to Pauli-twirl &mdash; alongside local Clifford deformations that rotate stabilizer checks away from coherent noise.
+      </p>
+
+      <h2 id="how-it-works">How It Works</h2>
+      <div class="card-grid">
+        <div class="card">
+          <p class="card-title"><span class="step-num">1</span>Check</p>
+          <p><a href="api-certify.html#pauli_exact"><code>pauli_exact</code></a> checks in milliseconds whether coherent errors can interfere inside your code (scales up to <code>[[756, 16, &le;34]]</code> qLDPC codes).</p>
+        </div>
+        <div class="card">
+          <p class="card-title"><span class="step-num">2</span>Measure</p>
+          <p><a href="api-analysis.html#logical_channel"><code>logical_channel</code></a> computes the exact decoded logical channel under true vs. Pauli-twirled noise (<code>gap</code> and <code>choi_distance</code>).</p>
+        </div>
+        <div class="card">
+          <p class="card-title"><span class="step-num">3</span>Fix</p>
+          <p><a href="api-certify.html#minimal_twirl_set"><code>minimal_twirl_set</code></a> finds the smallest subset of qubits to physically twirl, and <a href="api-codes.html#deform_stabilizer_code"><code>deform_stabilizer_code</code></a> rotates stabilizers away from the noise.</p>
+        </div>
+      </div>
+
+      <h2 id="the-problem">The Problem in One Table</h2>
+      <p>
+        Take the <code>[[7, 1, 3]]</code> Steane code under a small coherent X over-rotation on every qubit (parameterized by single-qubit flip probability <code>p = sin&sup2;(&theta;/2)</code>):
+      </p>
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr><th>Physical error <code>p</code></th><th>Pauli model</th><th>True coherent channel</th><th>Steane + twirl 3 qubits</th><th>Better than bare qubit? (Pauli / True / Twirl 3)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1.0%</td><td>0.20%</td><td>0.59%</td><td>0.20%</td><td>yes / yes / yes</td></tr>
+            <tr><td>1.5%</td><td>0.44%</td><td>1.28%</td><td>0.44%</td><td>yes / yes / yes</td></tr>
+            <tr><td><strong>2.0%</strong></td><td>0.76%</td><td><strong>2.19%</strong></td><td><strong>0.76%</strong></td><td>yes / <strong>no</strong> / <strong>yes (2.6&times;)</strong></td></tr>
+            <tr><td>3.0%</td><td>1.64%</td><td>4.60%</td><td>1.64%</td><td>yes / <strong>no</strong> / <strong>yes</strong></td></tr>
+            <tr><td>5.0%</td><td>4.15%</td><td>11.06%</td><td>4.15%</td><td>yes / <strong>no</strong> / <strong>yes</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The Pauli simulation puts the break-even point at <strong>6.5%</strong>, while the true coherent break-even is <strong>1.8%</strong>. At <code>p = 2.0%</code>, untwirled Steane (<code>2.19%</code>) is worse than sending a bare qubit (<code>2.00%</code>) — yet physically twirling just <strong>3 of the 7 qubits</strong> <code>(0, 1, 2)</code> breaks the interference and drops the real error down to <strong>0.76%</strong>. See <a href="foundations.html#selective-twirl">Foundations</a> for the exact step-by-step math.
+      </p>
+
+      <figure class="fig">
+        <img src="assets/img/figures/steane_break_even.png" alt="Steane break-even shift under coherent X noise">
+        <figcaption><span class="cap-label">Fig. 1.</span>Block logical error rate of the Steane code under coherent X over-rotation. Between 1.8% and 6.5%, the Pauli model predicts error suppression while the true coherent channel makes the qubit worse; physically twirling just 3 qubits <code>{0, 1, 2}</code> collapses the true curve right back onto the Pauli baseline.</figcaption>
+      </figure>
+
+      <h2 id="installation">Installation</h2>
+      <p>Requires Python 3.10+ with Qiskit 2.x, Qiskit Aer, NumPy, and Matplotlib (no extra dependencies).</p>
+      <figure class="listing">
+        <pre><code class="lang-sh">pip install paulicert</code></pre>
+      </figure>
+      <p class="cont">Or install from source:</p>
+      <figure class="listing">
+        <pre><code class="lang-sh">git clone https://github.com/moefqy/paulicert.git
+cd paulicert
+pip install -e .</code></pre>
+      </figure>
+
+      <h2 id="quickstart">Quick Start</h2>
+      <p>
+        A <strong>witness</strong> is a non-identity stabilizer (or normalizer element when <code>full_channel=True</code>) whose Paulis all lie inside the channel&rsquo;s active coherent error axes, allowing distinct error paths to interfere. Zero witnesses means the Pauli Twirl Approximation is guaranteed exact.
+      </p>
+      <figure class="listing">
+        <figcaption>Certify Steane, compute the exact logical-channel gap, twirl only 3 qubits, and check full-channel exactness on <code>[[5, 1, 3]]</code>.</figcaption>
+        <pre><code>import paulicert as pc
+
+steane = pc.get_preset_code("7-1-3-steane")
+noise = pc.CHANNEL_FAMILIES["coherent_x"](0.01)  # p = sin^2(theta/2) = 0.01
+
+# 1. Is Pauli simulation guaranteed exact for logical fidelity?
+cert = pc.pauli_exact(steane, noise)
+print(f"exact={cert.exact} | witnesses={cert.num_witnesses} | min_weight={cert.min_witness_weight}")
+# exact=False | witnesses=7 | min_weight=4
+
+# 2. Measure the exact true vs. Pauli logical channel
+lc = pc.logical_channel(steane, noise)
+print(f"true={lc.infidelity:.4e} | PTA={lc.twirled_infidelity:.4e} | gap={lc.gap:.4f} | D_Choi={lc.choi_distance:.2e}")
+# true=5.8784e-03 | PTA=2.0041e-03 | gap=2.9332 | D_Choi=1.28e-02
+
+# 3. Twirl only the minimum 3 qubits to restore exactness (gap = 1.0)
+ts = pc.minimal_twirl_set(steane, noise)
+pauli_ch = pc.pauli_channel(*pc.pauli_twirl(noise)[1:])
+twirled = [pauli_ch if q in ts.qubits else noise for q in range(steane.n)]
+print(f"Qubits to twirl: {ts.qubits} ({len(ts.qubits)}/{steane.n} qubits, provably_minimal={ts.provably_minimal})")
+print(f"After twirling : exact={pc.pauli_exact(steane, twirled).exact} | gap={pc.logical_channel(steane, twirled).gap:.6f}")
+# Qubits to twirl: (0, 1, 2) (3/7 qubits, provably_minimal=True)
+# After twirling : exact=True | gap=1.000000
+
+# 4. Fidelity exactness vs. full superoperator identity on [[5, 1, 3]]
+five = pc.get_preset_code("5-1-3-perfect")
+print("[[5, 1, 3]] exact       :", pc.pauli_exact(five, noise, full_channel=False).exact)  # True  (gap = 1.0)
+print("[[5, 1, 3]] full_channel:", pc.pauli_exact(five, noise, full_channel=True).exact)   # False (logical XXXXX, D_Choi = 3.90e-05)</code></pre>
+      </figure>
+
+      <h2 id="why-amplitudes">Why: Amplitudes Add, Probabilities Don&rsquo;t</h2>
+      <p>
+        Write the Steane stabilizers in textbook order (qubit 0 on the left):
+      </p>
+      <figure class="listing">
+        <pre><code class="lang-plain">g1 = XIIXIXX   g4 = ZIIZIZZ
+g2 = IXIXXIX   g5 = IZIZZIZ
+g3 = IIXIXXX   g6 = IIZIZZZ        logical X̄ = IIIXXXI</code></pre>
+      </figure>
+      <p class="cont">
+        <em>Qubit ordering:</em> Prose tables place qubit <code>0</code> on the left (<code>XIIXIXX</code>). <a href="api-codes.html#from_pauli_list"><code>from_pauli_list</code></a> defaults to Qiskit&rsquo;s right-to-left label order; pass <code>qiskit_order=False</code> when supplying left-to-right textbook strings.
+      </p>
+      <p>
+        Take one syndrome, <code>000110</code>. The decoder reads it as &ldquo;X on qubit 3&rdquo; and applies <code>IIIXIII</code>. Three different two-qubit errors also produce this exact syndrome:
+      </p>
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr><th>Actual error</th><th>After correction</th><th>Effect on the encoded qubit</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>IIIXIII</code></td><td><code>IIIIIII</code></td><td>Corrected (no error)</td></tr>
+            <tr><td><code>XXIIIII</code></td><td><code>XXIXIII</code> = <span class="overbar">X</span> &middot; g<sub>1</sub>g<sub>2</sub></td><td>Logical <span class="overbar">X</span> error</td></tr>
+            <tr><td><code>IIXIIIX</code></td><td><code>IIXXIIX</code> = <span class="overbar">X</span> &middot; g<sub>3</sub></td><td>Logical <span class="overbar">X</span> error</td></tr>
+            <tr><td><code>IIIIXXI</code></td><td><code>IIIXXXI</code> = <span class="overbar">X</span></td><td>Logical <span class="overbar">X</span> error</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        The three failures differ only by stabilizers, so they act identically on the code: they all apply logical <span class="overbar">X</span>.
+      </p>
+      <ul class="plain">
+        <li><strong>Pauli model:</strong> Three separate random events of probability <code>p&sup2;</code> each, so the probabilities add: <code>3p&sup2;</code>. Summed over the 7 syndromes this gives <strong><code>21p&sup2;</code></strong>.</li>
+        <li><strong>Coherent noise:</strong> Three branches of one superposition, each with amplitude <code>&minus;p</code>, ending in the same state. The amplitudes add <em>before</em> squaring: <code>|3p|&sup2; = 9p&sup2;</code>. Summed over the 7 syndromes this gives <strong><code>63p&sup2;</code></strong>.</li>
+      </ul>
+      <p>
+        At leading order in <code>p</code>, constructive interference across stabilizer-equivalent failure paths triples the logical infidelity (<code>63p&sup2;</code> vs. <code>21p&sup2;</code>).
+      </p>
+      <p>
+        <strong>Why <code>[[5, 1, 3]]</code> is immune to this fidelity bias:</strong> coherent X noise only produces X-type errors. For two error branches to merge inside a stabilizer coset, they must differ by a stabilizer made only of X&rsquo;s. Steane has 7 such stabilizers; the 5-qubit code (<code>XZZXI</code>, &hellip;) has none, so its Pauli model matches exact logical fidelity (<code>gap = 1.0</code>). Passing <code>full_channel=True</code> also checks logical operators &mdash; essential across <code>M</code> repeated QEC cycles, where a residual logical rotation would otherwise accumulate coherently as <code>M&sup2;</code> instead of <code>M</code> &mdash; flagging the weight-5 logical <span class="overbar">X</span> (<code>XXXXX</code>) on <code>[[5, 1, 3]]</code>. For the full formal proof and the 8-run selective-twirling sign table, see <a href="foundations.html">Foundations</a>.
+      </p>
+
+      <h2 id="scope">Scope and Limitations</h2>
+      <ul class="plain">
+        <li><strong>Complementary to Stim:</strong> Stim simulates Pauli noise at millions of shots per second; <code>paulicert</code> checks beforehand whether Pauli simulation is actually faithful for your code and physical noise model, and tells you the fewest qubits to twirl if it isn&rsquo;t.</li>
+        <li><strong>Distance suppresses logical rotations, not low-weight check interference:</strong> Off-diagonal logical coherence scales as <code>O(&theta;^d)</code> and decays exponentially with code distance <code>d</code> (Beale et al., PRL 2018; Iverson &amp; Preskill, NJP 2020), whereas diagonal infidelity bias (<code>gap != 1</code>) is governed by minimum witness weight &mdash; sharpest in small near-term codes and persistent in large CSS/qLDPC families whenever constant-weight checks align with a coherent error axis.</li>
+        <li><strong>Independent single-qubit code-capacity model only:</strong> Single-qubit noise acts independently once on each data qubit with ideal syndrome extraction and one round of lookup-table recovery. Correlated two-qubit coherent noise (e.g. ZZ crosstalk), circuit-level noise, and measurement errors are outside v0.1.</li>
+        <li><strong>Scaling &amp; four simulation engines:</strong> Exact superoperators (<code>logical_channel</code>, <code>method="exact_channel"</code>) and coset ML decoding support <code>n &le; 10</code>; lookup-table error-rate sweeps support <code>r &le; 16</code>; Qiskit V2 <code>SamplerV2</code> Pauli-frame circuit simulation (<code>method="aer_circuit"</code>) supports <code>n + k &le; 24</code>. Certification (<code>pauli_exact</code>, <code>minimal_twirl_set</code>) scales in milliseconds&ndash;seconds to large qLDPC codes up to <code>[[756, 16, &le;34]]</code>.</li>
+        <li><strong>Sufficient, not necessary &amp; calibrated-channel threshold (<code>tol=1e-10</code>):</strong> <code>exact=True</code> is a proof of equality; <code>exact=False</code> warns that interference is possible, not guaranteed. On tomographically calibrated hardware gates with small off-axis tilt, raise <code>tol</code> to match your physical floor or inspect quantitative <code>gap</code> and <code>choi_distance</code> via <code>logical_channel</code> (<code>n &le; 10</code>).</li>
+        <li><strong>Validated:</strong> Cross-checked to machine precision against 10 published papers and 980 exact sweep points (see <a href="benchmarks.html">Benchmarks</a>).</li>
+      </ul>
+
+      <h2 id="where-to-go">Where to Go Next</h2>
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr><th>Page</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><a href="foundations.html">Foundations</a></td><td>Understanding the math: coherent interference, the 8-run Steane sign table, Theorem 1a/1b, minimal twirling, and references.</td></tr>
+            <tr><td><a href="benchmarks.html">Benchmarks</a></td><td>Viewing the 980-row exact sweep, 10-paper machine-precision validation, and scaling across all 7 Bravyi et al. BB codes.</td></tr>
+            <tr><td><a href="examples.html">Examples</a></td><td>Task-driven copy-and-run workflows from the four executed Jupyter notebooks (<code>01</code>&ndash;<code>04</code>).</td></tr>
+            <tr><td><a href="api-certify.html">API Reference</a></td><td>Fast lookup of every public function, class, parameter, and return value (no math walls).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="citation">Citation &amp; License</h2>
+      <p>
+        Created by <strong>A Muh Mufqi Zuhudi</strong> and released under the <a href="https://github.com/moefqy/paulicert/blob/main/LICENSE" target="_blank" rel="noopener">Apache-2.0 License</a>. Machine-readable citation metadata is available in <a href="https://github.com/moefqy/paulicert/blob/main/CITATION.cff" target="_blank" rel="noopener"><code>CITATION.cff</code></a>:
+      </p>
+      <figure class="listing">
+        <pre><code class="lang-plain">@software{zuhudi2026paulicert,
+  author  = {Zuhudi, A Muh Mufqi},
+  title   = {paulicert: Exactness Certificates for Pauli-Channel Simulation of Stabilizer Codes},
+  version = {0.1.1},
+  year    = {2026},
+  license = {Apache-2.0},
+  url     = {https://paulicert.moefqy.com}
+}</code></pre>
+      </figure>
+
+      <nav class="page-nav">
+        <a class="next" href="foundations.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Foundations</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

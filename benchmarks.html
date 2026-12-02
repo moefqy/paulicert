@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Benchmarks and Validation &mdash; paulicert</title>
+  <meta name="description" content="Empirical validation of paulicert across a 980-point exact superoperator sweep, 10 published QEC papers to machine precision, and bivariate bicycle qLDPC codes up to 756 qubits.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/benchmarks.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Benchmarks and Validation — paulicert">
+  <meta property="og:description" content="Empirical validation of paulicert across a 980-point exact superoperator sweep, 10 published QEC papers to machine precision, and bivariate bicycle qLDPC codes up to 756 qubits.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/benchmarks.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Benchmarks and Validation — paulicert">
+  <meta name="twitter:description" content="Empirical validation of paulicert across a 980-point exact superoperator sweep, 10 published QEC papers to machine precision, and bivariate bicycle qLDPC codes up to 756 qubits.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html" class="active">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / Benchmarks</div>
+
+      <h1 class="page-title">Benchmarks and Validation</h1>
+      <p class="page-lead">
+        Empirical verification of <code>paulicert</code> across a 980-point exact superoperator sweep, 10 published QEC papers checked to machine precision, and all seven Bravyi et al. bivariate bicycle qLDPC codes up to 756 qubits.
+      </p>
+
+      <h2 id="gap-sweep">Exact 980-Point Sweep Across Four Distance-3 Codes</h2>
+      <p>
+        Table 1 summarizes both certificate tiers (<code>exact</code> for $\mathcal{W}_{\mathcal{S}}$ and <code>full</code> for $\mathcal{W}_{\mathcal{N}}$), the exact infidelity ratio $\operatorname{gap}$, and the normalized Choi distance $D_{\mathrm{Choi}}$ from <code>benchmarks/data/gap_sweep.csv</code> (4 codes &times; 5 channels &times; 49 error rates $p \in [10^{-4}, 10^{-1}]$). Across all 980 rows there are <strong>zero certificate violations</strong>: 343/343 diagonal-exact rows satisfy $|\operatorname{gap} - 1| \le 3.98 \times 10^{-8}$, and 196/196 full-exact rows satisfy $D_{\mathrm{Choi}} \le 1.01 \times 10^{-14}$.
+      </p>
+      <div class="table-wrap">
+        <div class="table-caption"><span class="table-label">Table 1.</span>Two-tier certificate, exact infidelity ratio, and Choi distance across four distance-3 codes.</div>
+        <table class="booktabs compact">
+          <thead>
+            <tr><th>Code</th><th>Channel</th><th><code>exact</code></th><th><code>full</code></th><th>$|\mathcal{W}_{\mathcal{S}}|$</th><th>$\min\operatorname{wt}$</th><th>$\operatorname{gap}(10^{-4})$</th><th>$\operatorname{gap}(10^{-2})$</th><th>$D_{\mathrm{Choi}}(10^{-2})$</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>5-1-3-perfect</code></td><td><code>coherent_x</code> / <code>coherent_z</code></td><td><code>True</code></td><td><code>False</code></td><td>0</td><td>&mdash;</td><td>1.00000</td><td>1.00000</td><td>$3.90\times 10^{-5}$</td></tr>
+            <tr><td><code>5-1-3-perfect</code></td><td><code>coherent_xz</code></td><td><code>False</code></td><td><code>False</code></td><td>15</td><td>4</td><td>1.74989</td><td>1.73935</td><td>$5.02\times 10^{-3}$</td></tr>
+            <tr><td><code>5-1-3-perfect</code></td><td><code>amplitude_damping</code></td><td><code>True</code></td><td><code>False</code></td><td>0</td><td>&mdash;</td><td>1.00000</td><td>1.00000</td><td>$1.25\times 10^{-11}$</td></tr>
+            <tr><td><code>5-1-3-perfect</code></td><td><code>phase_damping</code></td><td><code>True</code></td><td><code>True</code></td><td>0</td><td>&mdash;</td><td>1.00000</td><td>1.00000</td><td>$0$</td></tr>
+            <tr><td><code>7-1-3-steane</code></td><td><code>coherent_x</code> / <code>coherent_z</code></td><td><code>False</code></td><td><code>False</code></td><td>7</td><td>4</td><td>2.99933</td><td>2.93323</td><td>$1.28\times 10^{-2}$</td></tr>
+            <tr><td><code>7-1-3-steane</code></td><td><code>coherent_xz</code></td><td><code>False</code></td><td><code>False</code></td><td>63</td><td>4</td><td>2.19966</td><td>2.16570</td><td>$6.96\times 10^{-3}$</td></tr>
+            <tr><td><code>7-1-3-steane</code></td><td><code>amplitude_damping</code></td><td><code>False</code></td><td><code>False</code></td><td>7</td><td>4</td><td>1.00000</td><td>1.00002</td><td>$8.23\times 10^{-7}$</td></tr>
+            <tr><td><code>7-1-3-steane</code></td><td><code>phase_damping</code></td><td><code>True</code></td><td><code>True</code></td><td>0</td><td>&mdash;</td><td>1.00000</td><td>1.00000</td><td>$0$</td></tr>
+            <tr><td><code>8-3-3-gottesman</code></td><td><code>coherent_x</code></td><td><code>False</code></td><td><code>False</code></td><td>1</td><td>8</td><td>1.00000</td><td>1.00003</td><td>$2.57\times 10^{-3}$</td></tr>
+            <tr><td><code>8-3-3-gottesman</code></td><td><code>coherent_z</code></td><td><code>False</code></td><td><code>False</code></td><td>1</td><td>8</td><td>1.00000</td><td>1.00004</td><td>$3.13\times 10^{-3}$</td></tr>
+            <tr><td><code>8-3-3-gottesman</code></td><td><code>coherent_xz</code></td><td><code>False</code></td><td><code>False</code></td><td>31</td><td>6</td><td>1.00000</td><td>1.00000</td><td>$2.36\times 10^{-3}$</td></tr>
+            <tr><td><code>8-3-3-gottesman</code></td><td><code>amplitude_damping</code></td><td><code>False</code></td><td><code>False</code></td><td>1</td><td>8</td><td>1.00000</td><td>1.00000</td><td>$8.03\times 10^{-9}$</td></tr>
+            <tr><td><code>8-3-3-gottesman</code></td><td><code>phase_damping</code></td><td><code>True</code></td><td><code>True</code></td><td>0</td><td>&mdash;</td><td>1.00000</td><td>1.00000</td><td>$0$</td></tr>
+            <tr><td><code>9-1-3-shor</code></td><td><code>coherent_x</code></td><td><code>False</code></td><td><code>False</code></td><td>3</td><td>6</td><td>1.00027</td><td>1.02605</td><td>$5.90\times 10^{-3}$</td></tr>
+            <tr><td><code>9-1-3-shor</code></td><td><code>coherent_z</code></td><td><code>False</code></td><td><code>False</code></td><td>63</td><td>2</td><td>8.99520</td><td>8.52734</td><td>$4.91\times 10^{-2}$</td></tr>
+            <tr><td><code>9-1-3-shor</code></td><td><code>coherent_xz</code></td><td><code>False</code></td><td><code>False</code></td><td>255</td><td>2</td><td>5.28394</td><td>5.11071</td><td>$1.81\times 10^{-2}$</td></tr>
+            <tr><td><code>9-1-3-shor</code></td><td><code>amplitude_damping</code></td><td><code>False</code></td><td><code>False</code></td><td>63</td><td>2</td><td>1.99990</td><td>1.98924</td><td>$2.24\times 10^{-4}$</td></tr>
+            <tr><td><code>9-1-3-shor</code></td><td><code>phase_damping</code></td><td><code>True</code></td><td><code>True</code></td><td>0</td><td>&mdash;</td><td>1.00000</td><td>1.00000</td><td>$0$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <figure class="fig">
+        <img src="assets/img/figures/gap_scaling_4codes.png" alt="Gap scaling across four distance-3 codes">
+        <figcaption><span class="cap-label">Fig. 1.</span>Ratio $\operatorname{gap}(p) = (1 - F_e(\Lambda)) / (1 - F_e(\Lambda_{\mathrm{PTA}}))$ across $p \in [10^{-4}, 10^{-1}]$ for four distance-3 codes and five noise channels.</figcaption>
+      </figure>
+
+      <h2 id="literature-validation">Machine-Precision Literature Cross-Validation</h2>
+      <p>
+        All closed-form checks below are permanently verified in <code>tests/test_literature_benchmarks.py</code> on every test run.
+      </p>
+      <div class="table-wrap">
+        <div class="table-caption"><span class="table-label">Table 2.</span>Cross-validation against published QEC results and independent simulation.</div>
+        <table class="booktabs">
+          <thead>
+            <tr><th>Published Benchmark / Test</th><th>Quantity Verified</th><th>Max Error</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Geller &amp; Zhou (PRA 2013, Eqs. 20&ndash;22)</td><td>$T_1/T_2$ thermal PTA across 30 random $(T_1, T_2, t)$ points + isotropic locus $T_2 = T_1$</td><td>$3.33 \times 10^{-16}$</td></tr>
+            <tr><td>Iverson &amp; Preskill (NJP 2020, Eqs. 74&ndash;87) &amp; Guti&eacute;rrez et al. (PRA 2016)</td><td>Exact logical $\boldsymbol{\chi}$ and PTM for odd-$N$ ($N = 3, 5, 7$) repetition codes under $\mathbf{R}_X(\theta)$ ($\chi_{IX} = +4i[p(1-p)]^{3/2}$)</td><td>$1.89 \times 10^{-15}$</td></tr>
+            <tr><td>Greenbaum &amp; Dutton (QST 2017, Eqs. 9&ndash;10, A.15&ndash;A.34)</td><td>Combined coherent $\mathbf{R}_X(\epsilon)$ + stochastic bit-flip $q$ on $N = 3, 5, 7$</td><td>$6.29 \times 10^{-16}$</td></tr>
+            <tr><td>Rahn&ndash;Doherty&ndash;Mabuchi (PRA 2002), Gottesman (1997), Beale et al. (PRL 2018)</td><td>Exact closed-form logical channels for $[[5, 1, 3]]$ depolarizing &amp; $O(\theta^5)$ coherence, Steane coherent $\mathbf{X}$ ($\operatorname{gap}\to 3$, $|\chi_{IX}| \sim \tfrac{7}{2}\theta^3$), and Shor coherent $\mathbf{Z}$ ($\operatorname{gap}\to 9$)</td><td>$&lt; 10^{-13}$</td></tr>
+            <tr><td>Tillich&ndash;Z&eacute;mor (2014), Bonilla Ataides et al. (2021), Iyer&ndash;Poulin (2015)</td><td>HGP $(n, k)$ formulas, $[[9, 1, 3]]$ rotated surface vs. XZZX ($\operatorname{gap}: 2.75 \to 1.000$ at $p = 10^{-4}$), strict coset ML &lt; MPE separation on Steane</td><td>Exact</td></tr>
+            <tr><td>Zero-shared-code density-matrix check &amp; 40-trial CPTP fuzzer (160 certificate checks)</td><td>Eigen-projector + Kronecker Kraus verification across $k = 1, 2, 3$ codes; random Clifford deformations &amp; non-group channels</td><td>$8.88 \times 10^{-16}$ (0 violations)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="qldpc-scaling">Large qLDPC Scaling &amp; Clifford Deformation</h2>
+      <p>
+        Table 3 benchmarks bit-packed $\mathbb{F}_2$ certification and single-RREF minimal twirling across all seven bivariate bicycle codes of Bravyi et al. (Nature 2024, Table 3) under coherent $\mathbf{Z}$ noise. Applying non-CSS XZZX Clifford deformation further collapses the minimal twirl set from <strong>50/108 &rarr; 2/108</strong> on <code>[[108, 8, 10]]</code> and from <strong>138/288 &rarr; 20/288</strong> on <code>[[288, 12, 18]]</code>.
+      </p>
+      <div class="table-wrap">
+        <div class="table-caption"><span class="table-label">Table 3.</span>Bit-packed $\mathbb{F}_2$ runtimes across all seven Bravyi et al. bivariate bicycle codes.</div>
+        <table class="booktabs">
+          <thead>
+            <tr><th>Code $[[n, k, d]]$</th><th>$(\ell, m)$</th><th>Check wt</th><th>$\dim(\mathcal{S}\cap L)$</th><th>$\dim(\mathcal{N}(\mathcal{S})\cap L)$</th><th><code>pauli_exact</code></th><th><code>minimal_twirl_set</code></th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$[[72, 12, 6]]$</td><td>$(6, 6)$</td><td>6</td><td>30</td><td>42</td><td>~10 ms</td><td>~10 ms</td></tr>
+            <tr><td>$[[90, 8, 10]]$</td><td>$(15, 3)$</td><td>6</td><td>41</td><td>49</td><td>~15 ms</td><td>~15 ms</td></tr>
+            <tr><td>$[[108, 8, 10]]$</td><td>$(9, 6)$</td><td>6</td><td>50</td><td>58</td><td>~18 ms</td><td>~18 ms</td></tr>
+            <tr><td>$[[144, 12, 12]]$</td><td>$(12, 6)$</td><td>6</td><td>66</td><td>78</td><td>27 ms</td><td>25 ms</td></tr>
+            <tr><td>$[[288, 12, 18]]$</td><td>$(12, 12)$</td><td>6</td><td>138</td><td>150</td><td>114 ms</td><td>124 ms</td></tr>
+            <tr><td>$[[360, 12, \le 24]]$</td><td>$(30, 6)$</td><td>6</td><td>174</td><td>186</td><td>193 ms</td><td>194 ms</td></tr>
+            <tr><td>$[[756, 16, \le 34]]$</td><td>$(21, 18)$</td><td>6</td><td>370</td><td>386</td><td>1.89 s</td><td>1.87 s</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="page-nav">
+        <a class="prev" href="foundations.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Foundations</a>
+        <a class="next" href="examples.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Examples</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

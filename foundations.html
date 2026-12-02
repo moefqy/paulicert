@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Foundations &mdash; paulicert</title>
+  <meta name="description" content="Mathematical foundations of paulicert: coherent syndrome interference, two-tier witness exactness theorems, bit-packed GF(2) subspace solvers, and minimal selective twirling.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/foundations.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Foundations — paulicert">
+  <meta property="og:description" content="Mathematical foundations of paulicert: coherent syndrome interference, two-tier witness exactness theorems, bit-packed GF(2) subspace solvers, and minimal selective twirling.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/foundations.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Foundations — paulicert">
+  <meta name="twitter:description" content="Mathematical foundations of paulicert: coherent syndrome interference, two-tier witness exactness theorems, bit-packed GF(2) subspace solvers, and minimal selective twirling.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html" class="active">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / Foundations</div>
+
+      <h1 class="page-title">Foundations</h1>
+      <p class="page-lead">
+        This page gives the mathematical definitions, theorems, and derivations implemented in <code>paulicert</code>. For empirical sweeps, literature validation tables, and large-qLDPC timings, see <a href="benchmarks.html">Benchmarks</a>.
+      </p>
+
+      <details id="notation" class="notation-ref">
+        <summary>Notation &amp; Python API quick reference</summary>
+        <div class="notation-body">
+          <div class="table-wrap">
+            <table class="booktabs">
+              <thead>
+                <tr><th>Symbol</th><th>Meaning</th><th>Python API</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>$[[n, k, d]],\; r = n - k$</td><td>Physical qubits, encoded logical qubits, code distance, and independent checks</td><td><a href="api-codes.html#StabilizerCode"><code>code.n, code.k, code.d, code.r</code></a></td></tr>
+                <tr><td>$\mathcal{S},\; \mathcal{N}(\mathcal{S})$</td><td>Abelian $+1$ stabilizer group and its Pauli normalizer (all $n$-qubit Paulis commuting with $\mathcal{S}$)</td><td><a href="api-codes.html#StabilizerCode"><code>code.to_pauli_list()</code></a>, <code>code.x_bar</code>, <code>code.z_bar</code></td></tr>
+                <tr><td>$\boldsymbol{\chi}^{(q)},\; \mathbf{p}^{(q)}$</td><td>Single-qubit Pauli process matrix ($\operatorname{Tr}\boldsymbol{\chi}^{(q)} = 1$) and diagonal Pauli twirl $(p_I, p_X, p_Y, p_Z)$</td><td><code>Chi(ch)</code> ($\operatorname{Tr}=2$), <a href="api-noise-decode.html#pauli_twirl"><code>pauli_twirl(ch)</code></a></td></tr>
+                <tr><td>$A_q,\; L = \prod_q \langle A_q \rangle$</td><td>Active off-diagonal Pauli products on qubit $q$, and their subgroup closure in $\mathbb{F}_2^{2n}$</td><td><a href="api-certify.html#PauliExactness"><code>cert.coherent_sets</code></a></td></tr>
+                <tr><td>$\mathcal{W}_{\mathcal{S}},\; \mathcal{W}_{\mathcal{N}}$</td><td>Stabilizer witnesses ($\mathcal{S} \cap \prod_q A_q \setminus \{\mathbf{I}\}$) and normalizer witnesses ($\mathcal{N}(\mathcal{S}) \cap \prod_q A_q \setminus \{\mathbf{I}\}$)</td><td><a href="api-certify.html#pauli_exact"><code>pauli_exact(..., full_channel=...)</code></a></td></tr>
+                <tr><td>$T,\; \pi_T$</td><td>Subset of data qubits physically Pauli-twirled, and coordinate projection onto $T$</td><td><a href="api-certify.html#minimal_twirl_set"><code>minimal_twirl_set(code, ch).qubits</code></a></td></tr>
+                <tr><td>$\mathbf{s} \in \mathbb{F}_2^r,\; \mathbf{R}_{\mathbf{s}}$</td><td>Binary syndrome bitstring and deterministic lookup-table Pauli recovery operator</td><td><a href="api-noise-decode.html#compute_syndrome"><code>compute_syndrome</code></a>, <a href="api-noise-decode.html#StabilizerLUTDecoder"><code>StabilizerLUTDecoder</code></a></td></tr>
+                <tr><td>$\Lambda,\; \Lambda_{\mathrm{PTA}}$</td><td>Decoded $k$-qubit logical channel under true physical noise vs. Pauli-twirled noise</td><td><a href="api-analysis.html#LogicalChannel"><code>lc.superop, lc.twirled_superop</code></a></td></tr>
+                <tr><td>$1 - F_e(\Lambda),\; \operatorname{gap}$</td><td>Block logical entanglement infidelity and ratio $(1 - F_e(\Lambda)) / (1 - F_e(\Lambda_{\mathrm{PTA}}))$</td><td><a href="api-analysis.html#LogicalChannel"><code>lc.infidelity, lc.gap</code></a></td></tr>
+                <tr><td>$D_{\mathrm{Choi}},\; \|\cdot\|_\diamond$</td><td>Normalized Choi trace distance in $[0, 1]$ and diamond norm ($\Lambda = \Lambda_{\mathrm{PTA}} \Leftrightarrow D_{\mathrm{Choi}} = 0$)</td><td><a href="api-analysis.html#LogicalChannel"><code>lc.choi_distance</code></a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+
+      <h2 id="interference">Coherent Interference Inside a Syndrome Coset</h2>
+      <p>
+        Every single-qubit CPTP noise channel $\mathcal{E}$ has a unique $4 \times 4$ process matrix $\boldsymbol{\chi}$ in the Pauli basis $\{\boldsymbol{\sigma}_0, \boldsymbol{\sigma}_1, \boldsymbol{\sigma}_2, \boldsymbol{\sigma}_3\} = \{\mathbf{I}, \mathbf{X}, \mathbf{Y}, \mathbf{Z}\}$ [<a href="#ref-6">6</a>], [<a href="#ref-10">10</a>]:
+      </p>
+      <div class="equation">$$\mathcal{E}(\boldsymbol{\rho}) = \sum_{m} \mathbf{K}_m \boldsymbol{\rho} \mathbf{K}_m^{\dagger} = \sum_{a,b=0}^{3} \chi_{ab}\, \boldsymbol{\sigma}_a \boldsymbol{\rho} \boldsymbol{\sigma}_b^{\dagger}, \qquad \operatorname{Tr}(\boldsymbol{\chi}) = 1 \tag{1}$$</div>
+      <p class="cont">
+        where $\boldsymbol{\rho}$ is a single-qubit density operator and $\{\mathbf{K}_m\}$ are Kraus operators ($\sum_m \mathbf{K}_m^{\dagger}\mathbf{K}_m = \mathbf{I}$). <em>Convention note:</em> Here $\boldsymbol{\chi}$ uses unnormalized Paulis ($\operatorname{Tr}(\boldsymbol{\chi}) = 1$), whereas Qiskit&rsquo;s <code>Chi</code> scales basis elements by $2^{-n/2}$ so <code>np.trace(Chi(op).data) == 2**n</code>. The <strong>Pauli twirl approximation (PTA)</strong> averages $\mathcal{E}$ over random Pauli conjugations, keeping only the diagonal entries $p_a = \chi_{aa}$ and discarding all off-diagonal terms $\chi_{ab}$ ($a \ne b$) [<a href="#ref-6">6</a>], [<a href="#ref-7">7</a>], [<a href="#ref-16">16</a>]:
+      </p>
+      <div class="equation">$$\mathcal{E}_{\mathrm{PTA}}(\boldsymbol{\rho}) = \frac{1}{4}\sum_{c=0}^{3}\boldsymbol{\sigma}_c\,\mathcal{E}(\boldsymbol{\sigma}_c \boldsymbol{\rho}\boldsymbol{\sigma}_c)\,\boldsymbol{\sigma}_c = \sum_{a=0}^{3} p_a\, \boldsymbol{\sigma}_a \boldsymbol{\rho} \boldsymbol{\sigma}_a, \qquad p_a = \chi_{aa} \tag{2}$$</div>
+
+      <h3 id="steane-example">Worked Example: Why Steane Fails 3&times; Faster Under Coherent X Noise</h3>
+      <p>
+        Consider the $[[7, 1, 3]]$ Steane code ($n = 7$ physical qubits, $k = 1$ logical qubit, distance $d = 3$) with pure-$\mathbf{X}$ stabilizer generators $\mathbf{g}_1 = \mathtt{XIIXIXX}$, $\mathbf{g}_2 = \mathtt{IXIXXIX}$, $\mathbf{g}_3 = \mathtt{IIXIXXX}$ and logical operator $\bar{\mathbf{X}} = \mathtt{IIIXXXI}$ (qubit 0 on the left). Under a coherent over-rotation $\mathbf{U}(\theta) = \cos(\theta/2)\mathbf{I} - i\sin(\theta/2)\mathbf{X}$ ($p = \sin^2(\theta/2)$) on every qubit [<a href="#ref-8">8</a>], look at syndrome bitstring $\mathbf{s} = \mathtt{000110}$ (lookup-table recovery $\mathbf{R}_{\mathbf{s}} = \mathbf{X}_3$) acting on an encoded logical state $|\overline{\psi}\rangle$:
+      </p>
+      <div class="table-wrap">
+        <div class="table-caption"><span class="table-label">Table 1.</span>Weight &le; 2 pure-X errors with Steane syndrome <code>000110</code>.</div>
+        <table class="booktabs">
+          <thead>
+            <tr><th>Physical error $\mathbf{E}$</th><th>Pauli string</th><th>Residual $\mathbf{X}_3 \mathbf{E}$</th><th>Action on $|\overline{\psi}\rangle$</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>$\mathbf{X}_3$ (weight 1)</td><td><code>IIIXIII</code></td><td>$\mathbf{I}^{\otimes 7}$</td><td>Corrected ($|\overline{\psi}\rangle$)</td></tr>
+            <tr><td>$\mathbf{X}_0\mathbf{X}_1$ (weight 2)</td><td><code>XXIIIII</code></td><td>$\bar{\mathbf{X}}\mathbf{g}_1\mathbf{g}_2$</td><td>Logical error ($\bar{\mathbf{X}}|\overline{\psi}\rangle$)</td></tr>
+            <tr><td>$\mathbf{X}_2\mathbf{X}_6$ (weight 2)</td><td><code>IIXIIIX</code></td><td>$\bar{\mathbf{X}}\mathbf{g}_3$</td><td>Logical error ($\bar{\mathbf{X}}|\overline{\psi}\rangle$)</td></tr>
+            <tr><td>$\mathbf{X}_4\mathbf{X}_5$ (weight 2)</td><td><code>IIIIXXI</code></td><td>$\bar{\mathbf{X}}$</td><td>Logical error ($\bar{\mathbf{X}}|\overline{\psi}\rangle$)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Because stabilizers act trivially on the code space ($\mathbf{g}|\overline{\psi}\rangle = |\overline{\psi}\rangle$), all three weight-2 errors share the identical code-space action $\mathbf{X}_3\mathbf{E}|\overline{\psi}\rangle = \bar{\mathbf{X}}|\overline{\psi}\rangle$. For the logical $\bar{\mathbf{X}}$ process weight in syndrome $\mathbf{s}$ (for example flipping $|\overline{0}\rangle \mapsto |\overline{1}\rangle$, or mapping Bell reference $|\overline{\Phi}\rangle \mapsto (\bar{\mathbf{X}} \otimes \mathbf{I})|\overline{\Phi}\rangle \perp |\overline{\Phi}\rangle$ in $1 - F_e$), an incoherent Pauli mixture sums probabilities ($3p^2$), whereas coherent noise sums amplitudes <em>before</em> squaring [<a href="#ref-10">10</a>], [<a href="#ref-12">12</a>]:
+      </p>
+      <div class="equation">$$P_{\mathrm{Pauli}}(\mathbf{s}) = 3p^2 + O(p^3), \qquad P_{\mathrm{coherent}}(\mathbf{s}) = |-p - p - p|^2 + O(p^3) = 9p^2 + O(p^3) \tag{3}$$</div>
+      <p class="cont">
+        Summing over all 7 nonzero $\mathbf{Z}$-syndromes gives logical entanglement infidelity $1 - F_e(\Lambda) = 21p^2 + O(p^3)$ (Pauli) versus $63p^2 + O(p^3)$ (coherent) &mdash; a $3\times$ gap at small $p$.
+      </p>
+
+      <h2 id="certificate">Two-Tier Witness Certificate</h2>
+      <p>
+        For independent single-qubit channels $\mathcal{E}_0, \dots, \mathcal{E}_{n-1}$, define each qubit&rsquo;s coherent Pauli-product set (products taken modulo phase $\{\pm 1, \pm i\}$):
+      </p>
+      <div class="equation">$$A_q = \{\mathbf{I}\} \cup \bigl\{\boldsymbol{\sigma}_a \boldsymbol{\sigma}_b \;:\; \chi^{(q)}_{ab} \ne 0,\; a \ne b\bigr\} \subseteq \{\mathbf{I}, \mathbf{X}, \mathbf{Y}, \mathbf{Z}\} \tag{4}$$</div>
+      <p class="cont">
+        Let $\mathcal{S}$ be the code&rsquo;s $+1$ stabilizer group and $\mathcal{N}(\mathcal{S})$ its Pauli normalizer (all $n$-qubit Paulis commuting with $\mathcal{S}$, spanning both stabilizers and nontrivial logical operators). Define the <strong>stabilizer witness set</strong> $\mathcal{W}_{\mathcal{S}}$ and <strong>normalizer witness set</strong> $\mathcal{W}_{\mathcal{N}}$:
+      </p>
+      <div class="equation">$$\begin{aligned}
+      \mathcal{W}_{\mathcal{S}} &= \bigl\{ \mathbf{g} \in \mathcal{S} \setminus \{\mathbf{I}^{\otimes n}\} \;:\; \mathbf{g}_q \in A_q \ \forall q \bigr\}, \\
+      \mathcal{W}_{\mathcal{N}} &= \bigl\{ \mathbf{g} \in \mathcal{N}(\mathcal{S}) \setminus \{\mathbf{I}^{\otimes n}\} \;:\; \mathbf{g}_q \in A_q \ \forall q \bigr\}
+      \end{aligned} \tag{5}$$</div>
+
+      <div class="callout">
+        <p><strong>Theorem 1 (Sufficient Conditions for PTA Exactness)</strong> [<a href="#ref-10">10</a>], [<a href="#ref-12">12</a>]: Let $\Lambda$ and $\Lambda_{\mathrm{PTA}}$ denote the decoded $k$-qubit logical channels under $\{\mathcal{E}_q\}$ and $\{\mathcal{E}^{\mathrm{PTA}}_q\}$ for any Pauli recovery table $\{\mathbf{R}_{\mathbf{s}}\}$ (defined explicitly in Eq. 9):</p>
+        <p><strong>1a. Diagonal / Fidelity Exactness (<code>full_channel=False</code>):</strong> If $\mathcal{W}_{\mathcal{S}} = \emptyset$, then every diagonal entry of the decoded logical process matrix matches the PTA ($\tilde{\chi}_{a,a} = \tilde{\chi}^{\mathrm{PTA}}_{a,a}$), so entanglement fidelity satisfies $F_e(\Lambda) = F_e(\Lambda_{\mathrm{PTA}})$ and $\operatorname{gap} = (1 - F_e(\Lambda))/(1 - F_e(\Lambda_{\mathrm{PTA}})) = 1$.</p>
+        <p><strong>1b. Full Superoperator Exactness (<code>full_channel=True</code>):</strong> If $\mathcal{W}_{\mathcal{N}} = \emptyset$, then every entry (diagonal and off-diagonal) matches, so $\Lambda = \Lambda_{\mathrm{PTA}}$ identically (zero Choi distance $D_{\mathrm{Choi}} = 0$ and diamond distance $\|\Lambda - \Lambda_{\mathrm{PTA}}\|_\diamond = 0$; Eq. 10).</p>
+      </div>
+
+      <p>
+        <em>Proof idea:</em> A pair $(\mathbf{P}, \mathbf{P}')$ in the Pauli expansion of $\Lambda$ survives syndrome projection only if $\mathbf{s}(\mathbf{P}) = \mathbf{s}(\mathbf{P}')$ ($\mathbf{P}\mathbf{P}' \in \mathcal{N}(\mathcal{S})$). It contributes to a diagonal logical entry $\tilde{\chi}_{a,a}$ only when $\mathbf{R}_{\mathbf{s}}\mathbf{P}$ and $\mathbf{R}_{\mathbf{s}}\mathbf{P}'$ share the same logical coset ($\mathbf{P}\mathbf{P}' \in \mathcal{S}$), while off-diagonal logical coherences $\tilde{\chi}_{a,a'}$ ($a \ne a'$) require $\mathbf{P}\mathbf{P}' \in \mathcal{N}(\mathcal{S}) \setminus \mathcal{S}$. For $\mathbf{P} \ne \mathbf{P}'$, $\prod_q \chi^{(q)}_{P_q P'_q} \ne 0$ requires $(\mathbf{P}\mathbf{P}')_q \in A_q$ on every qubit. On $[[5, 1, 3]]$ under coherent $\mathbf{X}$ noise, $\mathcal{W}_{\mathcal{S}} = \emptyset$ ($\operatorname{gap} \equiv 1$), while $\bar{\mathbf{X}} = \mathbf{X}^{\otimes 5} \in \mathcal{W}_{\mathcal{N}}$ yields an $O(\theta^5)$ logical rotation that accumulates coherently across $M$ QEC cycles as $\Theta(M^2\theta^{10})$ unless <code>full_channel=True</code> holds.
+      </p>
+
+      <h3 id="subspace-solver">Polynomial-Time Bit-Packed $\mathbb{F}_2$ Solver</h3>
+      <p>
+        Over the binary field $\mathbb{F}_2 = \{0, 1\}$ (addition modulo $2$), mapping each $n$-qubit Pauli to its symplectic vector $(\mathbf{x} \mid \mathbf{z}) \in \mathbb{F}_2^{2n}$ turns the subgroup closure $L = \prod_{q=0}^{n-1} \langle A_q \rangle$ into an $\mathbb{F}_2$-linear subspace cut out by per-qubit parity checks $\mathbf{g}\mathbf{C}^T = \mathbf{0} \pmod 2$. With generator matrix $\mathbf{G} = \mathbf{H}$ (or $\mathbf{G} = [\mathbf{H}; \bar{\mathbf{X}}; \bar{\mathbf{Z}}]$ when <code>full_channel=True</code>), the witness subspace
+      </p>
+      <div class="equation">$$W = \operatorname{rowspace}(\mathbf{G}) \cap L = \bigl\{ \mathbf{c}\mathbf{G} \bmod 2 \;:\; \mathbf{c}(\mathbf{G}\mathbf{C}^{T}) \equiv \mathbf{0} \pmod 2 \bigr\} \tag{6}$$</div>
+      <p class="cont">
+        is computed via 64-bit word-packed $\mathbb{F}_2$ Gauss&ndash;Jordan elimination. When every $A_q = \langle A_q \rangle$ is a subgroup, $\mathcal{W} = W \setminus \{\mathbf{0}\}$ and $|\mathcal{W}| = 2^{\dim W} - 1$ without enumeration; for non-group channels (such as $A_q = \{\mathbf{I}, \mathbf{X}, \mathbf{Z}\}$), $W$ is filtered directly against $\prod_q A_q$.
+      </p>
+
+      <h2 id="selective-twirl">Minimal Selective Pauli Twirling</h2>
+      <p>
+        Physically Pauli-twirling a subset of qubits $T \subseteq \{0, \dots, n-1\}$ [<a href="#ref-7">7</a>], [<a href="#ref-16">16</a>] sets $A_q \leftarrow \{\mathbf{I}\}$ for all $q \in T$, eliminating every witness $\mathbf{w} \in \mathcal{W}$ whose qubit support $\operatorname{supp}(\mathbf{w})$ intersects $T$. Letting $\pi_T : \mathbb{F}_2^{2n} \to \mathbb{F}_2^{2|T|}$ project onto the $(x_q, z_q)$ coordinates of qubits $q \in T$ and $\mathbf{B}_W \in \mathbb{F}_2^{\dim W \times 2n}$ be a basis for $W$, no nonzero vector in $W$ survives if and only if the column submatrix $\mathbf{B}_W[:, T]$ has full rank:
+      </p>
+      <div class="equation">$$W \cap \ker(\pi_T) = \{\mathbf{0}\} \quad\Longleftrightarrow\quad \operatorname{rank}_{\mathbb{F}_2}\!\bigl(\mathbf{B}_W[:, T]\bigr) = \dim W \tag{7}$$</div>
+      <p class="cont">
+        Interleaving the columns of $\mathbf{B}_W$ by qubit $(0, n, 1, n+1, \dots)$ and computing a single bit-packed $\mathbb{F}_2$ RREF extracts pivot qubits $T$ in one pass. Whenever $\dim_{\mathbb{F}_2}\langle A_q \rangle \le 1$ on every qubit, each qubit adds at most $1$ to the rank, so $|T| = \dim W$ is <strong>provably minimal</strong>. For multi-axis or non-group channels with $\dim W \le 20$ (where a single qubit can kill two symplectic columns at once, e.g. $[[5, 1, 3]]$ under tilted $X+Z$ rotation needing only $2$ qubits instead of $4$), <code>minimal_twirl_set</code> filters $W$ to $\mathcal{W}$ and solves the exact minimum hitting-set problem $\min\{|T| : T \cap \operatorname{supp}(\mathbf{w}) \ne \emptyset\ \forall \mathbf{w}\in\mathcal{W}\}$ via inclusion-minimal support pruning and branch-and-bound (<code>provably_minimal=True</code>; accidental coset cancellations [<a href="#ref-11">11</a>] such as $[[4, 2, 2]]$ can still yield $\operatorname{gap} = 1$ with fewer twirled qubits).
+      </p>
+
+      <figure class="fig">
+        <img src="assets/img/figures/selective_twirl_circuit.svg" alt="Selective Pauli twirling circuit on the [[7, 1, 3]] Steane QEC cycle">
+        <figcaption><span class="cap-label">Fig. 1.</span>Code-capacity QEC cycle with minimal selective Pauli twirling on $[[7, 1, 3]]$ Steane. Only the 3 certified qubits $T = \{0, 1, 2\}$ are sandwiched by random single-qubit Pauli gates $\mathbf{P}_q \in \{\mathbf{I}, \mathbf{X}, \mathbf{Y}, \mathbf{Z}\}$ before and after the physical noise $\mathcal{E}$; qubits $\{3, 4, 5, 6\}$ pass through $\mathcal{E}$ with zero twirling gates.</figcaption>
+      </figure>
+
+      <h3 id="sign-table">Why Twirling Only 3 of Steane&rsquo;s 7 Qubits Cuts the Real Error 3&times;</h3>
+      <p>
+        Twirling qubit $q \in T$ applies a random Pauli $\mathbf{P}_q \in \{\mathbf{I}, \mathbf{X}, \mathbf{Y}, \mathbf{Z}\}$ before and after $\mathbf{U}_q = c\,\mathbf{I} - i s\,\mathbf{X}_q$, producing $\mathbf{P}_q\mathbf{U}_q\mathbf{P}_q = c\,\mathbf{I} - i(b_q s)\,\mathbf{X}_q$ with random sign $b_q = +1$ ($\mathbf{I}, \mathbf{X}$) or $b_q = -1$ ($\mathbf{Y}, \mathbf{Z}$). Single-qubit error probability $p = s^2$ is unchanged, but in Steane syndrome <code>000110</code> the failure probability for $T = \{0, 1, 2\}$ (leaving qubits $3, 4, 5, 6$ untwirled) becomes $(b_0 b_1 + b_2 + 1)^2 p^2$ across the $2^3 = 8$ equally likely runs:
+      </p>
+      <div class="table-wrap">
+        <div class="table-caption"><span class="table-label">Table 2.</span>Explicit 8-run sign cancellation in Steane syndrome <code>000110</code> when twirling only qubits <code>{0, 1, 2}</code>.</div>
+        <table class="booktabs">
+          <thead>
+            <tr><th>Run</th><th>$(b_0, b_1, b_2)$</th><th>$\mathbf{X}_0\mathbf{X}_1$ ($b_0 b_1$)</th><th>$\mathbf{X}_2\mathbf{X}_6$ ($b_2$)</th><th>$\mathbf{X}_4\mathbf{X}_5$ ($+1$)</th><th>Amplitude sum</th><th>Failure prob.</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>$(+1, +1, +1)$</td><td>$+1$</td><td>$+1$</td><td>$+1$</td><td>$+3$</td><td>$9p^2$</td></tr>
+            <tr><td>2</td><td>$(+1, +1, -1)$</td><td>$+1$</td><td>$-1$</td><td>$+1$</td><td>$+1$</td><td>$1p^2$</td></tr>
+            <tr><td>3</td><td>$(+1, -1, +1)$</td><td>$-1$</td><td>$+1$</td><td>$+1$</td><td>$+1$</td><td>$1p^2$</td></tr>
+            <tr><td>4</td><td>$(+1, -1, -1)$</td><td>$-1$</td><td>$-1$</td><td>$+1$</td><td>$-1$</td><td>$1p^2$</td></tr>
+            <tr><td>5</td><td>$(-1, +1, +1)$</td><td>$-1$</td><td>$+1$</td><td>$+1$</td><td>$+1$</td><td>$1p^2$</td></tr>
+            <tr><td>6</td><td>$(-1, +1, -1)$</td><td>$-1$</td><td>$-1$</td><td>$+1$</td><td>$-1$</td><td>$1p^2$</td></tr>
+            <tr><td>7</td><td>$(-1, -1, +1)$</td><td>$+1$</td><td>$+1$</td><td>$+1$</td><td>$+3$</td><td>$9p^2$</td></tr>
+            <tr><td>8</td><td>$(-1, -1, -1)$</td><td>$+1$</td><td>$-1$</td><td>$+1$</td><td>$+1$</td><td>$1p^2$</td></tr>
+            <tr><td colspan="6"><strong>Average over 8 runs (vs. $9p^2$ untwirled)</strong></td><td><strong>$3p^2$</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Every one of the 7 nonzero $\mathbf{Z}$-syndromes drops from $9p^2$ to $3p^2$ ($21p^2$ total instead of $63p^2$). By contrast, the rank-deficient 3-set $\{0, 1, 3\}$ misses $\mathbf{g}_3 = \mathtt{IIXIXXX}$ (support $\{2, 4, 5, 6\}$), leaving $\mathbf{X}_2\mathbf{X}_6$ and $\mathbf{X}_4\mathbf{X}_5$ phase-locked at $27p^2$ total (Fig. 2). Reproduce both Table 1 and Table 2 live in Python in <a href="examples.html#nb-under-hood">Notebook 04</a>.
+      </p>
+
+      <figure class="fig">
+        <img src="assets/img/figures/selective_twirl_steane.png" alt="Selective twirling on Steane coherent X">
+        <figcaption><span class="cap-label">Fig. 2.</span>Selective Pauli twirling [<a href="#ref-7">7</a>] on Steane under coherent X noise ($p = 0.01$). Twirling the minimal 3-set $\{0, 1, 2\}$ restores $\operatorname{gap} = 1.000000$; the rank-deficient set $\{0, 1, 3\}$ leaves $\operatorname{gap} = 1.276$.</figcaption>
+      </figure>
+
+      <h2 id="formalism">Stabilizer Formalism, Channels, and Decoded Superoperators</h2>
+
+      <h3 id="codes-math">Stabilizer Codes, Clifford Deformations, and qLDPC Constructions</h3>
+      <p>
+        An $[[n, k, d]]$ stabilizer code is represented by $\mathbf{H} = [\mathbf{H}_X \mid \mathbf{H}_Z] \in \mathbb{F}_2^{m \times 2n}$ with symplectic commutativity $(\mathbf{H}_X \mathbf{H}_Z^T + \mathbf{H}_Z \mathbf{H}_X^T) \bmod 2 = \mathbf{0}$ [<a href="#ref-1">1</a>], [<a href="#ref-2">2</a>]. Two-phase Gaussian elimination with Pauli phase tracking gives Gottesman standard form, canonical logical operators $\bar{\mathbf{X}}, \bar{\mathbf{Z}}$, and physical-order encoding circuits [<a href="#ref-1">1</a>]. Local single-qubit Clifford deformations in $\mathrm{Sp}(2, \mathbb{F}_2) \cong S_3$ (such as XZZX [<a href="#ref-5">5</a>], [<a href="#ref-15">15</a>], [<a href="#ref-17">17</a>]; complementary to concatenated constant-excitation codes that avoid coherent phase errors [<a href="#ref-13">13</a>]) rotate stabilizer axes away from biased or coherent noise while preserving $[[n, k, d]]$ (canonicalizing redundant generators via RREF if local Clifford phases frustrate a dependent check). Two sparse CSS qLDPC families are built in &mdash; Tillich&ndash;Z&eacute;mor hypergraph products [<a href="#ref-3">3</a>] and Bravyi et al. bivariate bicycle codes [<a href="#ref-4">4</a>]:
+      </p>
+      <div class="equation">$$\begin{aligned}
+      \mathbf{H}_X^{\mathrm{HGP}} &= [\mathbf{H}_1 \otimes \mathbf{I}_{n_2} \mid \mathbf{I}_{m_1} \otimes \mathbf{H}_2^{T}], &
+      \mathbf{H}_Z^{\mathrm{HGP}} &= [\mathbf{I}_{n_1} \otimes \mathbf{H}_2 \mid \mathbf{H}_1^{T} \otimes \mathbf{I}_{m_2}], \\
+      \mathbf{H}_X^{\mathrm{BB}} &= [\mathbf{A}(\mathbf{x},\mathbf{y}) \mid \mathbf{B}(\mathbf{x},\mathbf{y})], &
+      \mathbf{H}_Z^{\mathrm{BB}} &= [\mathbf{B}(\mathbf{x},\mathbf{y})^{T} \mid \mathbf{A}(\mathbf{x},\mathbf{y})^{T}]
+      \end{aligned} \tag{8}$$</div>
+      <p class="cont">
+        where $\mathbf{H}_i \in \mathbb{F}_2^{m_i \times n_i}$ ($i = 1, 2$) are classical parity-check matrices, and $\mathbf{A}(\mathbf{x},\mathbf{y}), \mathbf{B}(\mathbf{x},\mathbf{y})$ are sums of commuting cyclic shift matrices $\mathbf{x} = \mathbf{S}_\ell \otimes \mathbf{I}_m$ and $\mathbf{y} = \mathbf{I}_\ell \otimes \mathbf{S}_m$ on $n = 2\ell m$ physical qubits.
+      </p>
+
+      <h3 id="channel-table">Built-In Single-Qubit Channels and Coherent Sets</h3>
+      <div class="table-wrap">
+        <div class="table-caption"><span class="table-label">Table 3.</span>Pauli twirl $\mathbf{p} = (p_I, p_X, p_Y, p_Z)$ [<a href="#ref-6">6</a>] and coherent set $A_q$ of built-in single-qubit channels.</div>
+        <table class="booktabs">
+          <thead>
+            <tr><th>Channel</th><th>Pauli twirl $(p_I, p_X, p_Y, p_Z)$</th><th>Coherent set $A_q$</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>pauli_channel(px, py, pz)</code></td><td>$(1 - p_x - p_y - p_z,\; p_x,\; p_y,\; p_z)$</td><td>$\{\mathbf{I}\}$</td></tr>
+            <tr><td><code>depolarizing(p)</code></td><td>$(1 - p,\; p/3,\; p/3,\; p/3)$</td><td>$\{\mathbf{I}\}$</td></tr>
+            <tr><td><code>phase_damping(lam)</code></td><td>$\bigl(\tfrac{1+\sqrt{1-\lambda}}{2},\; 0,\; 0,\; \tfrac{1-\sqrt{1-\lambda}}{2}\bigr)$</td><td>$\{\mathbf{I}\}$</td></tr>
+            <tr><td><code>amplitude_damping(gamma)</code></td><td>$\bigl(\tfrac{(1+\sqrt{1-\gamma})^2}{4},\; \tfrac{\gamma}{4},\; \tfrac{\gamma}{4},\; \tfrac{(1-\sqrt{1-\gamma})^2}{4}\bigr)$</td><td>$\{\mathbf{I}, \mathbf{Z}\}$</td></tr>
+            <tr><td><code>thermal_relaxation(t1, t2, t)</code></td><td>$\bigl(p_I,\; \tfrac{1-e^{-t/T_1}}{4},\; \tfrac{1-e^{-t/T_1}}{4},\; \tfrac{1}{2}-p_X-\tfrac{e^{-t/T_2}}{2}\bigr)$</td><td>$\{\mathbf{I}, \mathbf{Z}\}$</td></tr>
+            <tr><td><code>coherent_rotation(axis, theta)</code></td><td>$p_I = \cos^2(\theta/2),\; p_\alpha = \sin^2(\theta/2)$</td><td>$\{\mathbf{I}, \boldsymbol{\sigma}_\alpha\}$</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="superop-math">Decoding Rules, Exact Logical Channel, and Choi Distance</h3>
+      <p>
+        For syndrome $\mathbf{s} = (\mathbf{H}_X \mathbf{e}_z^T + \mathbf{H}_Z \mathbf{e}_x^T) \bmod 2$ of a symplectic error $(\mathbf{e}_x \mid \mathbf{e}_z)$, lookup-table decoding supports minimum-weight, most-probable-error (MPE), and exact coset maximum-likelihood (ML) recovery [<a href="#ref-14">14</a>]. With encoding isometry $\mathbf{V} : (\mathbb{C}^2)^{\otimes k} \to (\mathbb{C}^2)^{\otimes n}$ onto the $+1$ code space, $k$-qubit logical state $\boldsymbol{\rho}_L$, and recovery $\mathbf{R}_{\mathbf{s}}$, the exact decoded logical superoperator [<a href="#ref-9">9</a>], [<a href="#ref-12">12</a>] is
+      </p>
+      <div class="equation">$$\Lambda(\boldsymbol{\rho}_L) = \sum_{\mathbf{s} \in \mathbb{F}_2^r} \mathbf{D}_{\mathbf{s}}\,\Bigl(\bigotimes_{q=0}^{n-1}\mathcal{E}_q\Bigr)\!\bigl(\mathbf{V}\boldsymbol{\rho}_L\mathbf{V}^\dagger\bigr)\,\mathbf{D}_{\mathbf{s}}^\dagger, \qquad \mathbf{D}_{\mathbf{s}} = \mathbf{V}^\dagger \mathbf{R}_{\mathbf{s}} \tag{9}$$</div>
+      <p class="cont">
+        With maximally entangled state $|\Phi\rangle = 2^{-k/2}\sum_{z=0}^{2^k-1}|z\rangle\otimes|z\rangle$ and Choi matrix $\mathbf{J}(\Lambda) = (\Lambda \otimes \operatorname{id}_k)(2^k|\Phi\rangle\langle\Phi|)$, entanglement infidelity $1 - F_e(\Lambda) = \operatorname{Tr}\bigl[(\mathbf{I} - |\Phi\rangle\langle\Phi|)\mathbf{J}(\Lambda)/2^k\bigr]$ is computed via a Householder reflection of $\mathbf{J}(\Lambda)/2^k$ (avoiding catastrophic cancellation at small error rates). Full-channel discrepancy is measured by the normalized Choi trace distance (with Schatten-$1$ trace norm $\|\cdot\|_1$ and diamond norm $\|\cdot\|_\diamond$):
+      </p>
+      <div class="equation">$$D_{\mathrm{Choi}}(\Lambda, \Lambda_{\mathrm{PTA}}) = \frac{1}{2}\left\|\frac{\mathbf{J}(\Lambda)}{2^k} - \frac{\mathbf{J}(\Lambda_{\mathrm{PTA}})}{2^k}\right\|_1 \in [0, 1], \qquad D_{\mathrm{Choi}} \le \frac{1}{2}\|\Lambda - \Lambda_{\mathrm{PTA}}\|_\diamond \le 2^k D_{\mathrm{Choi}} \tag{10}$$</div>
+      <p class="cont">
+        For $n > 10$ (up to $n + k \le 24$), <code>method="aer_circuit"</code> estimates $1 - F_e(\Lambda)$ directly via a zero-ancilla $(n + k)$-qubit Bell-reference circuit executed on Qiskit V2 <code>SamplerV2</code>: after encoding, physical noise (emitted as native <code>UnitaryGate</code> instructions for unitary channels or <code>Kraus</code> instructions for mixed channels), and inverse encoding $\mathbf{U}_{\mathrm{enc}}^\dagger$, terminal computational-basis readout of the $n - k$ non-input wires projectively measures a $+1$ stabilizer basis while destabilizer dual-basis evolution propagates the LUT recovery $\mathbf{R}_{\mathbf{s}}$ into classical bit-flip post-processing with zero mid-circuit branching.
+      </p>
+
+      <h2 id="references">References</h2>
+      <ol class="references">
+        <li id="ref-1"><span class="ref-num">[1]</span><span class="ref-body">D. Gottesman, &ldquo;Stabilizer codes and quantum error correction,&rdquo; Ph.D. dissertation, California Inst. Technol., 1997. <span class="ref-links">[<a href="https://arxiv.org/pdf/quant-ph/9705052.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/quant-ph/9705052" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:quant-ph/9705052</a>]</span></span></li>
+        <li id="ref-2"><span class="ref-num">[2]</span><span class="ref-body">A. R. Calderbank, E. M. Rains, P. W. Shor, and N. J. A. Sloane, &ldquo;Quantum error correction via codes over GF(4),&rdquo; <em>IEEE Trans. Inf. Theory</em>, vol. 44, no. 4, pp. 1369&ndash;1387, 1998. <span class="ref-links">[<a href="https://arxiv.org/pdf/quant-ph/9608006.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/quant-ph/9608006" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:quant-ph/9608006</a>]</span></span></li>
+        <li id="ref-3"><span class="ref-num">[3]</span><span class="ref-body">J.-P. Tillich and G. Z&eacute;mor, &ldquo;Quantum LDPC codes with positive rate and minimum distance proportional to the square root of the blocklength,&rdquo; <em>IEEE Trans. Inf. Theory</em>, vol. 60, no. 2, pp. 1193&ndash;1202, 2014. <span class="ref-links">[<a href="https://arxiv.org/pdf/0903.0566.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/0903.0566" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:0903.0566</a>]</span></span></li>
+        <li id="ref-4"><span class="ref-num">[4]</span><span class="ref-body">S. Bravyi, A. W. Cross, J. M. Gambetta, D. Maslov, P. Rall, and T. J. Yoder, &ldquo;High-threshold and low-overhead fault-tolerant quantum memory,&rdquo; <em>Nature</em>, vol. 627, pp. 778&ndash;782, 2024. <span class="ref-links">[<a href="https://arxiv.org/pdf/2308.07915.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/2308.07915" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:2308.07915</a>]</span></span></li>
+        <li id="ref-5"><span class="ref-num">[5]</span><span class="ref-body">J. P. Bonilla Ataides, D. K. Tuckett, S. D. Bartlett, S. T. Flammia, and B. J. Brown, &ldquo;The XZZX surface code,&rdquo; <em>Nat. Commun.</em>, vol. 12, Art. no. 2172, 2021. <span class="ref-links">[<a href="https://arxiv.org/pdf/2009.07851.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/2009.07851" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:2009.07851</a>]</span></span></li>
+        <li id="ref-6"><span class="ref-num">[6]</span><span class="ref-body">M. R. Geller and Z. Zhou, &ldquo;Efficient error models for fault-tolerant architectures and the Pauli twirling approximation,&rdquo; <em>Phys. Rev. A</em>, vol. 88, no. 1, Art. no. 012314, 2013. <span class="ref-links">[<a href="https://arxiv.org/pdf/1305.2021.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1305.2021" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1305.2021</a>]</span></span></li>
+        <li id="ref-7"><span class="ref-num">[7]</span><span class="ref-body">J. J. Wallman and J. Emerson, &ldquo;Noise tailoring for scalable quantum computation via randomized compiling,&rdquo; <em>Phys. Rev. A</em>, vol. 94, no. 5, Art. no. 052325, 2016. <span class="ref-links">[<a href="https://arxiv.org/pdf/1512.01098.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1512.01098" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1512.01098</a>]</span></span></li>
+        <li id="ref-8"><span class="ref-num">[8]</span><span class="ref-body">M. Guti&eacute;rrez, C. Smith, L. Lulushi, S. Janardan, and K. R. Brown, &ldquo;Errors and pseudothresholds for incoherent and coherent noise,&rdquo; <em>Phys. Rev. A</em>, vol. 94, no. 4, Art. no. 042338, 2016. <span class="ref-links">[<a href="https://arxiv.org/pdf/1605.03604.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1605.03604" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1605.03604</a>]</span></span></li>
+        <li id="ref-9"><span class="ref-num">[9]</span><span class="ref-body">D. Greenbaum and Z. Dutton, &ldquo;Modeling coherent errors in quantum error correction,&rdquo; <em>Quantum Sci. Technol.</em>, vol. 3, no. 1, Art. no. 015007, 2017. <span class="ref-links">[<a href="https://arxiv.org/pdf/1612.03908.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1612.03908" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1612.03908</a>]</span></span></li>
+        <li id="ref-10"><span class="ref-num">[10]</span><span class="ref-body">S. J. Beale, J. J. Wallman, M. Guti&eacute;rrez, K. R. Brown, and R. Laflamme, &ldquo;Quantum error correction decoheres noise,&rdquo; <em>Phys. Rev. Lett.</em>, vol. 121, no. 19, Art. no. 190501, 2018. <span class="ref-links">[<a href="https://arxiv.org/pdf/1805.08802.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1805.08802" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1805.08802</a>]</span></span></li>
+        <li id="ref-11"><span class="ref-num">[11]</span><span class="ref-body">D. M. Debroy, M. Li, M. Newman, and K. R. Brown, &ldquo;Stabilizer slicing: Coherent error cancellations in low-density parity-check codes,&rdquo; <em>Phys. Rev. Lett.</em>, vol. 121, no. 25, Art. no. 250502, 2018. <span class="ref-links">[<a href="https://arxiv.org/pdf/1810.01040.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1810.01040" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1810.01040</a>]</span></span></li>
+        <li id="ref-12"><span class="ref-num">[12]</span><span class="ref-body">J. K. Iverson and J. Preskill, &ldquo;Coherence in logical quantum channels,&rdquo; <em>New J. Phys.</em>, vol. 22, no. 7, Art. no. 073066, 2020. <span class="ref-links">[<a href="https://arxiv.org/pdf/1912.04319.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1912.04319" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1912.04319</a>]</span></span></li>
+        <li id="ref-13"><span class="ref-num">[13]</span><span class="ref-body">Y. Ouyang, &ldquo;Avoiding coherent errors with rotated concatenated stabilizer codes,&rdquo; <em>npj Quantum Inf.</em>, vol. 7, Art. no. 87, 2021. <span class="ref-links">[<a href="https://arxiv.org/pdf/2010.00538.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/2010.00538" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:2010.00538</a>]</span></span></li>
+        <li id="ref-14"><span class="ref-num">[14]</span><span class="ref-body">P. Iyer and D. Poulin, &ldquo;Hardness of decoding quantum stabilizer codes,&rdquo; <em>IEEE Trans. Inf. Theory</em>, vol. 61, no. 9, pp. 5209&ndash;5223, 2015. <span class="ref-links">[<a href="https://arxiv.org/pdf/1310.3235.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1310.3235" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1310.3235</a>]</span></span></li>
+        <li id="ref-15"><span class="ref-num">[15]</span><span class="ref-body">D. K. Tuckett, S. D. Bartlett, and S. T. Flammia, &ldquo;Ultrahigh error threshold for surface codes with biased noise,&rdquo; <em>Phys. Rev. Lett.</em>, vol. 120, no. 5, Art. no. 050505, 2018. <span class="ref-links">[<a href="https://arxiv.org/pdf/1708.08474.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/1708.08474" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:1708.08474</a>]</span></span></li>
+        <li id="ref-16"><span class="ref-num">[16]</span><span class="ref-body">A. Hashim <em>et al.</em>, &ldquo;Randomized compiling for scalable quantum computing on a noisy superconducting quantum processor,&rdquo; <em>Phys. Rev. X</em>, vol. 11, no. 4, Art. no. 041039, 2021. <span class="ref-links">[<a href="https://arxiv.org/pdf/2010.00215.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/2010.00215" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:2010.00215</a>]</span></span></li>
+        <li id="ref-17"><span class="ref-num">[17]</span><span class="ref-body">A. Dua, A. Kubica, L. Jiang, S. T. Flammia, and M. J. Gullans, &ldquo;Clifford-deformed surface codes,&rdquo; <em>Nat. Commun.</em>, vol. 15, Art. no. 982, 2024. <span class="ref-links">[<a href="https://arxiv.org/pdf/2201.07802.pdf" target="_blank" rel="noopener"><i class="fa-regular fa-file-pdf ref-icon" aria-hidden="true"></i>PDF</a>] [<a href="https://arxiv.org/abs/2201.07802" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square ref-icon" aria-hidden="true"></i>arXiv:2201.07802</a>]</span></span></li>
+      </ol>
+      <nav class="page-nav">
+        <a class="prev" href="index.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Overview</a>
+        <a class="next" href="benchmarks.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Benchmarks</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

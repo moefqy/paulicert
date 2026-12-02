@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Codes & Circuits API &mdash; paulicert</title>
+  <meta name="description" content="API reference for paulicert.codes and paulicert.circuits: StabilizerCode, qLDPC constructors, Clifford deformations, encoding_circuit, and syndrome_circuit.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/api-codes.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Codes & Circuits API — paulicert">
+  <meta property="og:description" content="API reference for paulicert.codes and paulicert.circuits: StabilizerCode, qLDPC constructors, Clifford deformations, encoding_circuit, and syndrome_circuit.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/api-codes.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Codes & Circuits API — paulicert">
+  <meta name="twitter:description" content="API reference for paulicert.codes and paulicert.circuits: StabilizerCode, qLDPC constructors, Clifford deformations, encoding_circuit, and syndrome_circuit.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html" class="active">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / API Reference / Codes &amp; Circuits</div>
+
+      <h1 class="page-title">Codes &amp; Circuits <code>paulicert.codes</code> <code>paulicert.circuits</code></h1>
+      <p class="page-lead">
+        Load built-in stabilizer and qLDPC presets, construct custom codes, apply local Clifford deformations, and synthesize physical-order Qiskit circuits. For algebraic definitions, see <a href="foundations.html#codes-math">Foundations</a>.
+      </p>
+
+      <h2 id="StabilizerCode">StabilizerCode &amp; Presets</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">class </span><span class="sig-name">StabilizerCode</span></p>
+        <p>Frozen dataclass storing parity-check matrices (<code>h_x</code>, <code>h_z</code>, <code>h_sym</code>), code parameters (<code>n</code>, <code>k</code>, <code>d</code>, <code>r</code>, <code>t</code>), standard form, and physical-order logical operators (<code>x_bar</code>, <code>z_bar</code>).</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><a href="#from_pauli_list"><code>from_pauli_list(...)</code></a></td><td><code>StabilizerCode</code></td><td>Classmethod constructing a validated code from Pauli strings or a Qiskit <code>PauliList</code> (<code>qiskit_order=False</code> for textbook left-to-right strings).</td></tr>
+              <tr><td><code>to_pauli_list()</code></td><td><code>PauliList</code></td><td>Stabilizer generators in Qiskit qubit order (rightmost character = qubit 0).</td></tr>
+              <tr><td><code>logical_x_paulis()</code></td><td><code>PauliList</code></td><td>Logical X operators as a Qiskit <code>PauliList</code>.</td></tr>
+              <tr><td><code>logical_z_paulis()</code></td><td><code>PauliList</code></td><td>Logical Z operators as a Qiskit <code>PauliList</code>.</td></tr>
+              <tr><td><code>to_stabilizer_state()</code></td><td><code>StabilizerState</code></td><td>Encoded logical zero state in Qiskit tableau form.</td></tr>
+              <tr><td><code>to_encoder_clifford()</code></td><td><code>Clifford</code></td><td>Physical-order encoding circuit as a Qiskit <code>Clifford</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <span id="PRESETS"></span>
+      <div class="api-entry" id="get_preset_code">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">get_preset_code</span>(preset_id: str) &rarr; StabilizerCode</p>
+        <p>Returns one of the nine built-in codes listed in <code>PRESETS</code>.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th><code>preset_id</code></th><th><code>[[n, k, d]]</code></th><th>Family</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>"3-1-1-bitflip"</code></td><td><code>[[3, 1, 1]]</code></td><td>Repetition</td><td>3-qubit bit-flip code (ZZI, IZZ).</td></tr>
+              <tr><td><code>"5-1-3-perfect"</code></td><td><code>[[5, 1, 3]]</code></td><td>Non-CSS</td><td>Smallest single-error-correcting quantum code.</td></tr>
+              <tr><td><code>"7-1-3-steane"</code></td><td><code>[[7, 1, 3]]</code></td><td>CSS</td><td>Self-dual Steane code from the [7,4,3] Hamming code.</td></tr>
+              <tr><td><code>"8-3-3-gottesman"</code></td><td><code>[[8, 3, 3]]</code></td><td>Non-CSS</td><td>3-logical-qubit Gottesman code.</td></tr>
+              <tr><td><code>"9-1-3-shor"</code></td><td><code>[[9, 1, 3]]</code></td><td>CSS</td><td>Concatenated 9-qubit Shor code.</td></tr>
+              <tr><td><code>"58-16-3-hgp"</code></td><td><code>[[58, 16, 3]]</code></td><td>HGP qLDPC</td><td>Hypergraph product of the [7,4,3] Hamming code.</td></tr>
+              <tr><td><code>"72-12-6-bb"</code></td><td><code>[[72, 12, 6]]</code></td><td>BB qLDPC</td><td>Bivariate bicycle code (<code>ell=6, m=6</code>).</td></tr>
+              <tr><td><code>"90-8-10-bb"</code></td><td><code>[[90, 8, 10]]</code></td><td>BB qLDPC</td><td>Bivariate bicycle code (<code>ell=15, m=3</code>).</td></tr>
+              <tr><td><code>"144-12-12-bb"</code></td><td><code>[[144, 12, 12]]</code></td><td>BB qLDPC</td><td>Gross bivariate bicycle code (<code>ell=12, m=6</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 id="build_stabilizer_code">Custom Constructors &amp; Deformations</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">build_stabilizer_code</span>(h_x: ArrayLike | str | None = None, h_z: ArrayLike | str | None = None, *, h_gf4: ArrayLike | str | None = None, code_type: str = "non-css", d: int | None = None, name: str | None = None) &rarr; StabilizerCode</p>
+        <p>Validates commutativity and builds a <code>StabilizerCode</code> from binary <code>h_x</code> / <code>h_z</code> matrices or a GF(4) matrix <code>h_gf4</code> (entries in 0..3 for I, X, Z, Y).</p>
+      </div>
+      <div class="api-entry" id="from_pauli_list">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">from_pauli_list</span>(stabilizers: PauliList | Sequence[str], *, d: int | None = None, name: str | None = None, qiskit_order: bool = True) &rarr; StabilizerCode</p>
+        <p>Builds a validated <code>StabilizerCode</code> directly from Pauli generator strings or a Qiskit <code>PauliList</code> (<code>qiskit_order=True</code> puts qubit 0 on the right; pass <code>qiskit_order=False</code> for left-to-right textbook strings).</p>
+      </div>
+      <div class="api-entry" id="deform_stabilizer_code">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">deform_stabilizer_code</span>(code: StabilizerCode, qubit_ops: str | Sequence[str] | Mapping[int, str] = "xzzx", *, name: str | None = None) &rarr; StabilizerCode</p>
+        <p>Applies single-qubit Clifford Pauli-axis permutations (such as <code>"xzzx"</code>, <code>"xy_code"</code>, a per-qubit gate list, or a mapping <code>{q: "H"}</code>) to rotate <code>+1</code> stabilizers while preserving <code>[[n, k, d]]</code> (canonicalizing redundant generators via RREF if local Clifford phases frustrate a dependent row).</p>
+      </div>
+
+      <h2 id="qldpc">qLDPC Constructors</h2>
+      <div class="api-entry" id="build_hypergraph_product_code">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">build_hypergraph_product_code</span>(h1: ArrayLike | str, h2: ArrayLike | str | None = None, *, d: int | None = None, name: str | None = None) &rarr; StabilizerCode</p>
+        <p>Builds a hypergraph-product CSS code from one or two classical binary parity-check matrices.</p>
+      </div>
+      <div class="api-entry" id="build_bivariate_bicycle_code">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">build_bivariate_bicycle_code</span>(ell: int, m: int, a_terms: Sequence[tuple[int, int]], b_terms: Sequence[tuple[int, int]], *, d: int | None = None, name: str | None = None) &rarr; StabilizerCode</p>
+        <p>Builds a bivariate bicycle CSS code of blocklength <code>2 * ell * m</code> from sparse shift exponent pairs <code>(a, b)</code> representing polynomial terms <code>x^a y^b</code> in <code>a_terms</code> and <code>b_terms</code>.</p>
+        <figure class="listing">
+          <pre><code>import paulicert as pc
+
+hgp = pc.build_hypergraph_product_code("1 1 0\n0 1 1", d=3)
+bb72 = pc.build_bivariate_bicycle_code(
+    6, 6, [(3, 0), (0, 1), (0, 2)], [(0, 3), (1, 0), (2, 0)], d=6
+)
+print(f"HGP : n={hgp.n}, k={hgp.k}, d={hgp.d}")     # HGP : n=13, k=1, d=3
+print(f"BB72: n={bb72.n}, k={bb72.k}, d={bb72.d}")  # BB72: n=72, k=12, d=6</code></pre>
+        </figure>
+      </div>
+
+      <h2 id="circuits">Qiskit Circuits <code>paulicert.circuits</code></h2>
+      <div class="api-entry" id="encoding_circuit">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">encoding_circuit</span>(code: StabilizerCode) &rarr; QuantumCircuit</p>
+        <p>Synthesizes an <code>n</code>-qubit Clifford encoding circuit in physical qubit order. The wire indices carrying unencoded logical inputs are stored in <code>circuit.metadata["logical_inputs"]</code>.</p>
+      </div>
+      <div class="api-entry" id="syndrome_circuit">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">syndrome_circuit</span>(code: StabilizerCode) &rarr; QuantumCircuit</p>
+        <p>Builds an <code>(n + r)</code>-qubit circuit measuring <code>r</code> independent stabilizer generators into classical register <code>syn</code>.</p>
+      </div>
+
+      <figure class="listing">
+        <figcaption>Build a custom <code>[[4, 2, 2]]</code> code, apply an XZZX Clifford deformation, and synthesize physical-order circuits.</figcaption>
+        <pre><code>import paulicert as pc
+
+code422 = pc.from_pauli_list(["XXXX", "ZZZZ"], d=2, name="[[4, 2, 2]]")
+xzzx = pc.deform_stabilizer_code(code422, "xzzx")
+
+enc = pc.encoding_circuit(code422)
+syn = pc.syndrome_circuit(code422)
+print(f"[[{code422.n}, {code422.k}, {code422.d}]] | XZZX checks: {xzzx.to_pauli_list().to_labels()}")
+# [[4, 2, 2]] | XZZX checks: ['ZXZX', 'XZXZ']
+print(f"Encoder qubits={enc.num_qubits} (logical_inputs={enc.metadata['logical_inputs']}) | Syndrome qubits={syn.num_qubits}")
+# Encoder qubits=4 (logical_inputs=[2, 3]) | Syndrome qubits=6</code></pre>
+      </figure>
+      <p>
+        <em>Note on Qiskit qubit order:</em> Qiskit strings start <code>q0</code> on the <strong>right</strong> (<code>q3 q2 q1 q0</code>), so applying <code>"xzzx"</code> (Hadamard on odd qubits <code>q1, q3</code>) maps <code>"XXXX"</code> to <code>"ZXZX"</code>.
+      </p>
+
+      <nav class="page-nav">
+        <a class="prev" href="api-analysis.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Analysis & Plotting</a>
+        <a class="next" href="api-noise-decode.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Noise & Decoding</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

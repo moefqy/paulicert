@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Noise & Decoding API &mdash; paulicert</title>
+  <meta name="description" content="API reference for paulicert.noise and paulicert.decode: single-qubit Kraus noise channels, pauli_twirl, and min-weight, MPE, and coset ML lookup-table decoders.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/api-noise-decode.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Noise & Decoding API — paulicert">
+  <meta property="og:description" content="API reference for paulicert.noise and paulicert.decode: single-qubit Kraus noise channels, pauli_twirl, and min-weight, MPE, and coset ML lookup-table decoders.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/api-noise-decode.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Noise & Decoding API — paulicert">
+  <meta name="twitter:description" content="API reference for paulicert.noise and paulicert.decode: single-qubit Kraus noise channels, pauli_twirl, and min-weight, MPE, and coset ML lookup-table decoders.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html" class="active">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / API Reference / Noise &amp; Decoding</div>
+
+      <h1 class="page-title">Noise &amp; Decoding <code>paulicert.noise</code> <code>paulicert.decode</code></h1>
+      <p class="page-lead">
+        Create single-qubit Qiskit <code>Kraus</code> noise channels, extract their Pauli twirl probabilities, and build syndrome lookup-table decoders. For channel formulas and Pauli-twirl tables, see <a href="foundations.html#channel-table">Foundations</a>.
+      </p>
+
+      <h2 id="channels">Single-Qubit Noise Channels</h2>
+
+      <div class="api-entry" id="pauli_channel">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">pauli_channel</span>(px: float = 0.0, py: float = 0.0, pz: float = 0.0) &rarr; Kraus</p>
+        <p>Asymmetric single-qubit Pauli channel with independent X, Y, and Z flip probabilities.</p>
+        <dl class="api-meta">
+          <dt>Params</dt><dd><code>px, py, pz</code> &mdash; non-negative probabilities summing to at most 1 (identity gets <code>1 - px - py - pz</code>).</dd>
+          <dt>Returns</dt><dd>Qiskit <code>Kraus</code> channel (already Pauli-diagonal).</dd>
+        </dl>
+      </div>
+
+      <div class="api-entry" id="depolarizing">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">depolarizing</span>(p: float) &rarr; Kraus</p>
+        <p>Symmetric single-qubit depolarizing channel where X, Y, and Z each occur with probability <code>p / 3</code>.</p>
+        <dl class="api-meta">
+          <dt>Params</dt><dd><code>p</code> &mdash; total error probability in <code>[0, 1]</code>.</dd>
+          <dt>Returns</dt><dd>Qiskit <code>Kraus</code> channel.</dd>
+        </dl>
+      </div>
+
+      <div class="api-entry" id="amplitude_damping">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">amplitude_damping</span>(gamma: float) &rarr; Kraus</p>
+        <p>Energy-relaxation (T1 decay) channel with decay probability <code>gamma</code> in <code>[0, 1]</code>.</p>
+        <dl class="api-meta">
+          <dt>Coherent set</dt><dd><code>"IZ"</code> (non-Pauli; can interfere with pure-Z stabilizers).</dd>
+        </dl>
+      </div>
+
+      <div class="api-entry" id="phase_damping">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">phase_damping</span>(lam: float) &rarr; Kraus</p>
+        <p>Pure dephasing channel with dephasing parameter <code>lam</code> in <code>[0, 1]</code>.</p>
+        <dl class="api-meta">
+          <dt>Coherent set</dt><dd><code>"I"</code> (equivalent to a Z Pauli channel; always PTA-exact).</dd>
+        </dl>
+      </div>
+
+      <span id="coherent"></span>
+      <div class="api-entry" id="thermal_relaxation">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">thermal_relaxation</span>(t1: float, t2: float, time: float) &rarr; Kraus</p>
+        <p>Combined T1 relaxation and T2 dephasing channel over gate/idle duration <code>time</code> (requires <code>t2 &le; 2 * t1</code>).</p>
+        <dl class="api-meta">
+          <dt>Coherent set</dt><dd><code>"IZ"</code>.</dd>
+        </dl>
+      </div>
+
+      <div class="api-entry" id="coherent_rotation">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">coherent_rotation</span>(axis: str, theta: float) &rarr; Kraus</p>
+        <p>Unitary over-rotation by angle <code>theta</code> (radians) around a single Pauli axis.</p>
+        <dl class="api-meta">
+          <dt>Params</dt><dd><code>axis</code> &mdash; one of <code>"X"</code>, <code>"Y"</code>, or <code>"Z"</code>; <code>theta</code> &mdash; rotation angle in radians.</dd>
+          <dt>Coherent set</dt><dd><code>"IX"</code>, <code>"IY"</code>, or <code>"IZ"</code> matching <code>axis</code>.</dd>
+        </dl>
+      </div>
+
+      <h2 id="pauli_twirl">Pauli Twirling &amp; Channel Families</h2>
+
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">pauli_twirl</span>(channel: QuantumChannel) &rarr; tuple[float, float, float, float]</p>
+        <p>Validates CPTP and extracts the diagonal Pauli-twirl error probabilities <code>(p_I, p_X, p_Y, p_Z)</code> of any single-qubit Qiskit channel.</p>
+      </div>
+
+      <span id="ChannelFamily"></span>
+      <div class="api-entry" id="CHANNEL_FAMILIES">
+        <p class="signature"><span class="sig-name">CHANNEL_FAMILIES</span>: Mapping[str, ChannelFamily]</p>
+        <p>Built-in read-only dictionary of nine one-parameter channel factories (<code>ChannelFamily = Callable[[float], QuantumChannel | Sequence[QuantumChannel]]</code>; each built-in entry maps <code>p</code> to a <code>Kraus</code> channel): <code>"depolarizing"</code>, <code>"bit_flip"</code>, <code>"phase_flip"</code>, <code>"bit_phase_flip"</code>, <code>"amplitude_damping"</code>, <code>"phase_damping"</code>, <code>"coherent_x"</code>, <code>"coherent_y"</code>, and <code>"coherent_z"</code>.</p>
+      </div>
+
+      <h2 id="StabilizerLUTDecoder">Lookup-Table Decoders <code>paulicert.decode</code></h2>
+
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">class </span><span class="sig-name">StabilizerLUTDecoder</span>(code: StabilizerCode, *, max_weight: int | None = None, pauli_probs: tuple[float, float, float, float] | ArrayLike | None = None, ml: bool = False)</p>
+        <p>Builds a syndrome lookup table (up to <code>r &le; 18</code>) supporting three decoding rules. When <code>max_weight=None</code>, covers all <code>2^r</code> syndromes automatically for <code>n &le; 10</code> (and up to weight 4 for <code>n &le; 13</code>), emitting a <code>UserWarning</code> if default bounded-weight search leaves reachable syndromes uncovered.</p>
+        <dl class="api-meta">
+          <dt>Min-weight</dt><dd><code>pauli_probs=None</code> &mdash; picks a minimum-weight Pauli recovery for each syndrome.</dd>
+          <dt>MPE</dt><dd><code>pauli_probs</code> given, <code>ml=False</code> &mdash; picks the single most probable error under homogeneous or per-qubit <code>(n, 4)</code> Pauli probabilities.</dd>
+          <dt>Coset ML</dt><dd><code>pauli_probs</code> given, <code>ml=True</code> (<code>n &le; 10</code>) &mdash; picks the most probable logical coset (optimal for Pauli noise).</dd>
+        </dl>
+      </div>
+
+      <span id="decoders"></span>
+      <div class="api-entry" id="build_mpe_lut">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">build_mpe_lut</span>(code: StabilizerCode, pauli_probs: tuple[float, float, float, float] | ArrayLike, *, max_weight: int | None = None) &rarr; StabilizerLUTDecoder</p>
+        <p>Builds a most-probable-error lookup-table decoder for a homogeneous <code>(p_I, p_X, p_Y, p_Z)</code> or per-qubit <code>(n, 4)</code> Pauli distribution (excluding zero-probability errors in bounded-weight tables; bounded-weight tables with <code>max_weight &lt; n</code> require <code>p_I &ge; max(p_X, p_Y, p_Z)</code>).</p>
+      </div>
+
+      <div class="api-entry" id="build_ml_decoder">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">build_ml_decoder</span>(code: StabilizerCode, pauli_probs: tuple[float, float, float, float] | ArrayLike) &rarr; StabilizerLUTDecoder</p>
+        <p>Builds an exact degenerate coset maximum-likelihood decoder (<code>n &le; 10</code>) for homogeneous or per-qubit <code>(n, 4)</code> Pauli probabilities.</p>
+      </div>
+
+      <div class="api-entry" id="compute_syndrome">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">compute_syndrome</span>(h_x: ArrayLike, h_z: ArrayLike, ex: ArrayLike, ez: ArrayLike) &rarr; NDArray[np.uint8]</p>
+        <p>Computes the binary syndrome vector (or batch of syndromes) for Pauli errors specified by binary arrays <code>ex</code> and <code>ez</code>.</p>
+      </div>
+
+      <div class="api-entry" id="pauli_string_to_symplectic">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">pauli_string_to_symplectic</span>(pauli_str: str, *, qiskit_order: bool = False) &rarr; tuple[NDArray[np.uint8], NDArray[np.uint8]]</p>
+        <p>Converts an <code>n</code>-qubit Pauli string (such as <code>"XZIIIII"</code>) into binary symplectic arrays <code>(ex, ez)</code>. Defaults to textbook left-to-right order (<code>qiskit_order=False</code>, qubit 0 on the left); pass <code>qiskit_order=True</code> for Qiskit labels (qubit 0 on the right, matching <a href="api-codes.html#from_pauli_list"><code>from_pauli_list</code></a>&rsquo;s default).</p>
+      </div>
+
+      <figure class="listing">
+        <figcaption>Compare MPE and exact coset ML lookup-table decoders on <code>[[5, 1, 3]]</code>.</figcaption>
+        <pre><code>import paulicert as pc
+
+c5 = pc.get_preset_code("5-1-3-perfect")
+probs = pc.pauli_twirl(pc.amplitude_damping(0.20))
+
+dec_mpe = pc.build_mpe_lut(c5, probs)
+dec_ml = pc.build_ml_decoder(c5, probs)
+rx, rz = dec_ml.decode_batch([[1, 0, 0, 1]])
+print(f"mpe.ml={dec_mpe.ml} | ml.ml={dec_ml.ml} | decoded shape={rx.shape}")
+# mpe.ml=False | ml.ml=True | decoded shape=(1, 5)</code></pre>
+      </figure>
+
+      <nav class="page-nav">
+        <a class="prev" href="api-codes.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Codes & Circuits</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Certification API &mdash; paulicert</title>
+  <meta name="description" content="API reference for paulicert.certify: pauli_exact, PauliExactness, minimal_twirl_set, and TwirlSet.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/api-certify.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Certification API — paulicert">
+  <meta property="og:description" content="API reference for paulicert.certify: pauli_exact, PauliExactness, minimal_twirl_set, and TwirlSet.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/api-certify.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Certification API — paulicert">
+  <meta name="twitter:description" content="API reference for paulicert.certify: pauli_exact, PauliExactness, minimal_twirl_set, and TwirlSet.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html" class="active">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / API Reference / Certification</div>
+
+      <h1 class="page-title">Certification <code>paulicert.certify</code></h1>
+      <p class="page-lead">
+        Check whether Pauli-channel simulation is guaranteed exact for a code and noise channel, and compute the smallest set of qubits to twirl. For the underlying theorems, see <a href="foundations.html#certificate">Foundations</a>.
+      </p>
+
+      <h2 id="pauli_exact">pauli_exact</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">pauli_exact</span>(code: StabilizerCode, channel: QuantumChannel | Sequence[QuantumChannel], *, max_witnesses: int = 100, tol: float = 1e-10, full_channel: bool = False) &rarr; PauliExactness</p>
+        <p>Checks whether the Pauli twirl approximation is certified exact for <code>code</code> under single-qubit CPTP <code>channel</code>. Runs in polynomial time over GF(2) and scales to codes with hundreds of qubits.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>code</code></td><td><a href="api-codes.html#StabilizerCode"><code>StabilizerCode</code></a></td><td>&mdash;</td><td>Stabilizer code of any blocklength <code>n</code>.</td></tr>
+              <tr><td><code>channel</code></td><td><code>QuantumChannel | Sequence[QuantumChannel]</code></td><td>&mdash;</td><td>One single-qubit channel applied to all qubits, or a list of <code>n</code> per-qubit channels.</td></tr>
+              <tr><td><code>max_witnesses</code></td><td><code>int</code></td><td><code>100</code></td><td>Maximum number of witness rows returned in <code>PauliExactness.witnesses</code>.</td></tr>
+              <tr><td><code>tol</code></td><td><code>float</code></td><td><code>1e-10</code></td><td>Relative threshold below which off-diagonal process-matrix entries are treated as zero.</td></tr>
+              <tr><td><code>full_channel</code></td><td><code>bool</code></td><td><code>False</code></td><td>If <code>False</code>, certifies exact logical fidelity and diagonal process-matrix entries. If <code>True</code>, also checks logical operators to certify identical full logical channels (<code>choi_distance == 0</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="listing">
+          <pre><code>import paulicert as pc
+
+steane = pc.get_preset_code("7-1-3-steane")
+five = pc.get_preset_code("5-1-3-perfect")
+ch = pc.CHANNEL_FAMILIES["coherent_x"](0.01)
+
+print("[[5, 1, 3]] exact       :", pc.pauli_exact(five, ch).exact)                    # True  (fidelity exact)
+print("[[5, 1, 3]] full_channel:", pc.pauli_exact(five, ch, full_channel=True).exact) # False (weight-5 logical XXXXX)
+cert = pc.pauli_exact(steane, ch)
+print(f"Steane -> exact={cert.exact} | witnesses={cert.num_witnesses} | min_weight={cert.min_witness_weight}")
+# Steane -> exact=False | witnesses=7 | min_weight=4</code></pre>
+        </figure>
+      </div>
+
+      <h2 id="PauliExactness">PauliExactness</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">class </span><span class="sig-name">PauliExactness</span></p>
+        <p>Frozen dataclass returned by <a href="#pauli_exact"><code>pauli_exact</code></a>.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Attribute</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>exact</code></td><td><code>bool</code></td><td><code>True</code> if no witness exists (certified exact for logical fidelity, or for the full channel when <code>full_channel=True</code>).</td></tr>
+              <tr><td><code>coherent_sets</code></td><td><code>tuple[str, ...]</code></td><td>Per-qubit active coherent Pauli labels (for example <code>("IZ", "IZ", ...)</code>).</td></tr>
+              <tr><td><code>witness_space_dim</code></td><td><code>int</code></td><td>GF(2) dimension of the witness subspace.</td></tr>
+              <tr><td><code>num_witnesses</code></td><td><code>int | None</code></td><td>Total number of witnesses, or <code>None</code> if a non-group space has dimension &gt; 20.</td></tr>
+              <tr><td><code>min_witness_weight</code></td><td><code>int | None</code></td><td>Lowest Pauli weight among witnesses (computed when dimension &le; 14 for group channels or &le; 20 for non-group channels; <code>None</code> for larger spaces because exact minimum weight of a large linear code is NP-hard).</td></tr>
+              <tr><td><code>witnesses</code></td><td><code>NDArray[np.uint8]</code></td><td>Array of shape <code>(m, 2n)</code> storing up to <code>max_witnesses</code> symplectic rows sorted by weight (or a basis for large spaces).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 id="minimal_twirl_set">minimal_twirl_set</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">minimal_twirl_set</span>(code: StabilizerCode, channel: QuantumChannel | Sequence[QuantumChannel], *, tol: float = 1e-10, full_channel: bool = False) &rarr; TwirlSet</p>
+        <p>Returns the qubit indices whose physical Pauli twirling makes <a href="#pauli_exact"><code>pauli_exact</code></a> certify the remaining noise as exact (using a single bit-packed GF(2) RREF pass for single-axis coherence and an exact branch-and-bound minimum hitting-set solver when <code>witness_space_dim &le; 20</code>). Returns an empty set immediately if the channel is already certified exact.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>code</code></td><td><a href="api-codes.html#StabilizerCode"><code>StabilizerCode</code></a></td><td>&mdash;</td><td>Stabilizer code to analyze.</td></tr>
+              <tr><td><code>channel</code></td><td><code>QuantumChannel | Sequence[QuantumChannel]</code></td><td>&mdash;</td><td>Single-qubit CPTP channel or length-<code>n</code> sequence of per-qubit channels.</td></tr>
+              <tr><td><code>tol</code></td><td><code>float</code></td><td><code>1e-10</code></td><td>Relative threshold for off-diagonal process-matrix entries.</td></tr>
+              <tr><td><code>full_channel</code></td><td><code>bool</code></td><td><code>False</code></td><td>If <code>True</code>, eliminates logical-operator witnesses as well so the full logical superoperator matches identically.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="listing">
+          <pre><code>import paulicert as pc
+
+shor = pc.get_preset_code("9-1-3-shor")
+ts = pc.minimal_twirl_set(shor, pc.CHANNEL_FAMILIES["coherent_z"](0.01))
+print(f"Qubits to twirl: {ts.qubits} ({len(ts.qubits)}/{shor.n} qubits, provably_minimal={ts.provably_minimal})")
+# Qubits to twirl: (0, 1, 3, 4, 6, 7) (6/9 qubits, provably_minimal=True)</code></pre>
+        </figure>
+      </div>
+
+      <h2 id="TwirlSet">TwirlSet</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">class </span><span class="sig-name">TwirlSet</span></p>
+        <p>Frozen dataclass returned by <a href="#minimal_twirl_set"><code>minimal_twirl_set</code></a>.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Attribute</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>qubits</code></td><td><code>tuple[int, ...]</code></td><td>Physical data-qubit indices to Pauli-twirl.</td></tr>
+              <tr><td><code>provably_minimal</code></td><td><code>bool</code></td><td><code>True</code> when no smaller subset can eliminate all algebraic witnesses (<code>pauli_exact == True</code>), guaranteed for single-axis coherence (e.g. amplitude damping or X/Y/Z rotations) and whenever the exact minimum hitting-set solver completes (<code>witness_space_dim &le; 20</code>). Accidental coset cancellations (e.g. <code>[[4, 2, 2]]</code>) can still yield <code>gap == 1</code> with fewer twirled qubits.</td></tr>
+              <tr><td><code>witness_space_dim</code></td><td><code>int</code></td><td>GF(2) dimension of the witness subspace (matching <code>PauliExactness.witness_space_dim</code>).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <nav class="page-nav">
+        <a class="prev" href="examples.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Examples</a>
+        <a class="next" href="api-analysis.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Analysis & Plotting</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

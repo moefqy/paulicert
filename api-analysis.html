@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analysis & Plotting API &mdash; paulicert</title>
+  <meta name="description" content="API reference for paulicert.analysis and paulicert.plotting: logical_channel, block_logical_error_rate, SamplerV2 Pauli-frame simulation, and plotting helpers.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/api-analysis.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Analysis & Plotting API — paulicert">
+  <meta property="og:description" content="API reference for paulicert.analysis and paulicert.plotting: logical_channel, block_logical_error_rate, SamplerV2 Pauli-frame simulation, and plotting helpers.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/api-analysis.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Analysis & Plotting API — paulicert">
+  <meta name="twitter:description" content="API reference for paulicert.analysis and paulicert.plotting: logical_channel, block_logical_error_rate, SamplerV2 Pauli-frame simulation, and plotting helpers.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html" class="active">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / API Reference / Analysis &amp; Plotting</div>
+
+      <h1 class="page-title">Analysis &amp; Plotting <code>paulicert.analysis</code> <code>paulicert.plotting</code></h1>
+      <p class="page-lead">
+        Evaluate exact decoded logical channels under true vs. Pauli-twirled noise, run logical error-rate sweeps across four simulation engines, and plot results. For definitions, see <a href="foundations.html#superop-math">Foundations</a>.
+      </p>
+
+      <h2 id="logical_channel">logical_channel</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">logical_channel</span>(code: StabilizerCode, channel: QuantumChannel | Sequence[QuantumChannel], *, decoder: str | StabilizerLUTDecoder = "min_weight") &rarr; LogicalChannel</p>
+        <p>Computes the exact decoded logical channel (as a Qiskit <code>SuperOp</code>) for one round of ideal syndrome extraction and lookup-table recovery, under both the true noise and its Pauli twirl. Supports codes with <code>n &le; 10</code>.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>code</code></td><td><a href="api-codes.html#StabilizerCode"><code>StabilizerCode</code></a></td><td>&mdash;</td><td>Stabilizer code with <code>n &le; 10</code> and <code>k &ge; 1</code>.</td></tr>
+              <tr><td><code>channel</code></td><td><code>QuantumChannel | Sequence[QuantumChannel]</code></td><td>&mdash;</td><td>Single-qubit channel applied to every qubit, or a length-<code>n</code> sequence of per-qubit channels.</td></tr>
+              <tr><td><code>decoder</code></td><td><code>str | StabilizerLUTDecoder</code></td><td><code>"min_weight"</code></td><td>Decoding rule (<code>"min_weight"</code>, <code>"mpe"</code>, <code>"ml"</code>) or prebuilt decoder used for both true and twirled channels.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="listing">
+          <pre><code>import paulicert as pc
+
+shor = pc.get_preset_code("9-1-3-shor")
+lc = pc.logical_channel(shor, pc.CHANNEL_FAMILIES["coherent_z"](0.01))
+print(f"true={lc.infidelity:.4e} | PTA={lc.twirled_infidelity:.4e} | gap={lc.gap:.4f} | D_Choi={lc.choi_distance:.2e}")
+# true=2.1685e-02 | PTA=2.5429e-03 | gap=8.5273 | D_Choi=4.91e-02</code></pre>
+        </figure>
+      </div>
+
+      <h2 id="LogicalChannel">LogicalChannel</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">class </span><span class="sig-name">LogicalChannel</span></p>
+        <p>Frozen dataclass returned by <a href="#logical_channel"><code>logical_channel</code></a>.</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th>Attribute / Property</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>superop</code></td><td><code>qiskit.quantum_info.SuperOp</code></td><td>Decoded logical superoperator under the true physical channel.</td></tr>
+              <tr><td><code>twirled_superop</code></td><td><code>qiskit.quantum_info.SuperOp</code></td><td>Decoded logical superoperator under the Pauli-twirled channel.</td></tr>
+              <tr><td><code>infidelity</code></td><td><code>float</code></td><td>Block logical error rate (entanglement infidelity) under the true channel.</td></tr>
+              <tr><td><code>twirled_infidelity</code></td><td><code>float</code></td><td>Block logical error rate under the Pauli-twirled channel.</td></tr>
+              <tr><td><code>gap</code></td><td><code>float</code></td><td>Ratio <code>infidelity / twirled_infidelity</code> (<code>1.0</code> when the Pauli model matches logical fidelity).</td></tr>
+              <tr><td><code>choi_distance</code></td><td><code>float</code></td><td>Normalized Choi trace distance in <code>[0, 1]</code> between <code>superop</code> and <code>twirled_superop</code> (zero if and only if the full logical channels are identical).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <h2 id="block_logical_error_rate">Error-Rate Sweeps &amp; Warnings</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">block_logical_error_rate</span>(code: StabilizerCode, channel: str | ChannelFamily, error_rates: Sequence[float] | NDArray[np.float64], *, decoder: str | StabilizerLUTDecoder = "min_weight", method: str = "auto", shots: int | None = None, seed: int = 42, sampler: BaseSamplerV2 | None = None) &rarr; NDArray[np.float64]</p>
+        <p>Sweeps the block logical error rate across a 1D array of channel parameters (<code>p</code> in <code>[0, 1]</code> for named families, or any finite parameter for custom callables). <code>channel</code> accepts a named family in <code>CHANNEL_FAMILIES</code>, a uniform callable <code>param &rarr; QuantumChannel</code>, or a per-qubit callable <code>param &rarr; Sequence[QuantumChannel]</code> (for example, selective Pauli twirling).</p>
+      </div>
+      <div class="api-entry" id="logical_error_rate_per_qubit">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">logical_error_rate_per_qubit</span>(code: StabilizerCode, channel: str | ChannelFamily, error_rates: Sequence[float] | NDArray[np.float64], *, decoder: str | StabilizerLUTDecoder = "min_weight", method: str = "auto", shots: int | None = None, seed: int = 42, sampler: BaseSamplerV2 | None = None) &rarr; NDArray[np.float64]</p>
+        <p>Same interface as <code>block_logical_error_rate</code>, returning the average fraction of logical qubits suffering an error (identical to block error rate when <code>k == 1</code>).</p>
+        <div class="table-wrap">
+          <table class="booktabs">
+            <thead><tr><th><code>method</code></th><th>What it simulates</th><th>Limits &amp; defaults</th></tr></thead>
+            <tbody>
+              <tr><td><code>"pauli_enumeration"</code></td><td>Exact sum over all Pauli errors of the twirled channel.</td><td><code>n &le; 10</code> (zero sampling noise).</td></tr>
+              <tr><td><code>"pauli_sampling"</code></td><td>Monte Carlo sampling of the twirled channel.</td><td><code>r &le; 16</code>; default 10,000 shots.</td></tr>
+              <tr><td><code>"exact_channel"</code></td><td>Exact decoded logical superoperator of the full physical channel.</td><td><code>n &le; 10</code> (zero sampling noise).</td></tr>
+              <tr><td><code>"aer_circuit"</code></td><td>Zero-ancilla <code>(n + k)</code>-qubit Bell memory circuit via Qiskit V2 <code>BaseSamplerV2</code> + classical Pauli-frame recovery (<code>UnitaryGate</code> for unitary channels on any <code>BaseSamplerV2</code>; <code>qiskit_aer.primitives.SamplerV2</code> default for non-unitary Kraus noise; custom <code>sampler</code> sweeps submit one batched <code>run()</code> call).</td><td><code>n + k &le; 24</code>; default 4,096 shots.</td></tr>
+              <tr><td><code>"auto"</code></td><td>Picks <code>"pauli_enumeration"</code> when <code>shots is None</code> and <code>n &le; 10</code>, else <code>"pauli_sampling"</code>.</td><td>&mdash;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="listing">
+          <pre><code>import warnings
+import paulicert as pc
+
+steane = pc.get_preset_code("7-1-3-steane")
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore", pc.PauliTwirlApproximationWarning)
+    pta = pc.block_logical_error_rate(steane, "coherent_x", [0.01, 0.02], method="pauli_enumeration")
+exact = pc.block_logical_error_rate(steane, "coherent_x", [0.01, 0.02], method="exact_channel")
+full = pc.block_logical_error_rate(steane, "coherent_x", [0.01, 0.02], method="aer_circuit", shots=4096, seed=42)
+print("Pauli-model error rates :", pta.round(5))    # [0.002   0.00765]
+print("Exact full-channel rates:", exact.round(5))  # [0.00588 0.02192]
+print("SamplerV2 circuit rates :", full.round(5))   # [0.00586 0.02148]</code></pre>
+        </figure>
+      </div>
+      <div class="api-entry" id="PauliTwirlApproximationWarning">
+        <p class="signature"><span class="sig-kw">class </span><span class="sig-name">PauliTwirlApproximationWarning</span>(UserWarning)</p>
+        <p>Emitted automatically when a Pauli-only engine runs on a code and channel where <a href="api-certify.html#pauli_exact"><code>pauli_exact</code></a> returns <code>exact=False</code>.</p>
+      </div>
+
+      <h2 id="bounded_distance_estimate">Reference Estimates &amp; Plotting</h2>
+      <div class="api-entry">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">bounded_distance_estimate</span>(error_rates: ArrayLike, n: int, t: int) &rarr; NDArray[np.float64]</p>
+        <p>Computes the probability of more than <code>t</code> single-qubit errors on <code>n</code> qubits &mdash; a reference upper bound for decoders correcting all errors of weight <code>&le; t</code>.</p>
+      </div>
+      <div class="api-entry" id="pseudo_threshold">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">pseudo_threshold</span>(error_rates: ArrayLike, logical_rates: ArrayLike) &rarr; float | None</p>
+        <p>Finds the break-even error rate where <code>logical_rate(p) == p</code> via log-log interpolation (falling back to linear interpolation when a low-<code>p</code> Monte Carlo point has <code>0.0</code> observed errors), or returns <code>None</code> if the curves do not cross.</p>
+      </div>
+      <span id="plotting"></span>
+      <div class="api-entry" id="plot_logical_error_rates">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">plot_logical_error_rates</span>(error_rates: ArrayLike, curves: Mapping[str, ArrayLike], *, show_physical: bool = True, ylabel: str = "Logical error rate", ax: Axes | None = None) &rarr; Axes</p>
+        <p>Log-log plot comparing logical error-rate curves against the physical break-even line.</p>
+      </div>
+      <div class="api-entry" id="plot_pauli_twirl">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">plot_pauli_twirl</span>(channel: str | ChannelFamily, error_rates: Sequence[float] | ArrayLike, *, ax: Axes | None = None) &rarr; Axes</p>
+        <p>Plots the Pauli-twirl error probabilities <code>(p_X, p_Y, p_Z)</code> of a channel family across <code>error_rates</code>.</p>
+      </div>
+      <div class="api-entry" id="plot_stabilizer_tableau">
+        <p class="signature"><span class="sig-kw">def </span><span class="sig-name">plot_stabilizer_tableau</span>(code: StabilizerCode, *, ax: Axes | None = None) &rarr; Axes</p>
+        <p>Draws a color-coded grid of the stabilizer generators (I, X, Y, Z).</p>
+      </div>
+
+      <nav class="page-nav">
+        <a class="prev" href="api-certify.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Certification</a>
+        <a class="next" href="api-codes.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Codes & Circuits</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>

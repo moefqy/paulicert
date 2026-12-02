@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examples &mdash; paulicert</title>
+  <meta name="description" content="Executable Qiskit 2.x workflows for paulicert: Steane quickstart, custom surface/XZZX codes with T1/T2 hardware noise, large qLDPC scaling, and live syndrome interference.">
+  <link rel="canonical" href="https://paulicert.moefqy.com/examples.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="paulicert">
+  <meta property="og:title" content="Examples — paulicert">
+  <meta property="og:description" content="Executable Qiskit 2.x workflows for paulicert: Steane quickstart, custom surface/XZZX codes with T1/T2 hardware noise, large qLDPC scaling, and live syndrome interference.">
+  <meta property="og:url" content="https://paulicert.moefqy.com/examples.html">
+  <meta property="og:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Examples — paulicert">
+  <meta name="twitter:description" content="Executable Qiskit 2.x workflows for paulicert: Steane quickstart, custom surface/XZZX codes with T1/T2 hardware noise, large qLDPC scaling, and live syndrome interference.">
+  <meta name="twitter:image" content="https://paulicert.moefqy.com/assets/img/figures/steane_break_even.png">
+  <link rel="icon" href="assets/img/favicon/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon/apple-touch-icon.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+      <a href="index.html" class="brand-link">
+        <img src="assets/img/favicon/apple-touch-icon.png" alt="" class="brand-icon">
+        <span class="brand-title">paulicert</span>
+        <span class="brand-version">v0.1.1</span>
+      </a>
+      <div class="header-spacer"></div>
+      <div class="search-wrapper">
+        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <input type="text" id="globalSearchInput" class="search-input" placeholder="Search..." autocomplete="off">
+        <span class="search-kbd">/</span>
+        <div id="globalSearchDropdown" class="search-dropdown"></div>
+      </div>
+      <a class="header-link" href="https://github.com/moefqy/paulicert" target="_blank" rel="noopener" aria-label="GitHub repository"><i class="fa-brands fa-github" aria-hidden="true"></i><span class="header-link-text">GitHub</span></a>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+    <aside id="docSidebar" class="doc-sidebar">
+      <p class="toc-label">Documentation</p>
+      <ul class="toc-pages">
+        <li><a href="index.html">Overview</a></li>
+        <li><a href="foundations.html">Foundations</a></li>
+        <li><a href="benchmarks.html">Benchmarks</a></li>
+        <li><a href="examples.html" class="active">Examples</a></li>
+      </ul>
+      <p class="toc-label">API Reference</p>
+      <ul class="toc-pages">
+        <li><a href="api-certify.html">Certification</a></li>
+        <li><a href="api-analysis.html">Analysis & Plotting</a></li>
+        <li><a href="api-codes.html">Codes & Circuits</a></li>
+        <li><a href="api-noise-decode.html">Noise & Decoding</a></li>
+      </ul>
+    </aside>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <main class="doc-main">
+      <div class="breadcrumb"><a href="index.html">Documentation</a> / Examples</div>
+
+      <h1 class="page-title">Examples and Workflows</h1>
+      <p class="page-lead">
+        Three short, task-driven Jupyter notebooks plus an optional under-the-hood deep dive in <code>examples/</code>, alongside the reproducible 980-point sweep script in <code>benchmarks/</code>.
+      </p>
+
+      <h2 id="nb-quickstart">1. Check, Measure, Fix (5-Minute Quickstart)</h2>
+      <p>
+        <a href="https://github.com/moefqy/paulicert/blob/main/examples/01_check_measure_fix.ipynb" target="_blank" rel="noopener"><code>examples/01_check_measure_fix.ipynb</code></a> walks through the core workflow end-to-end: certify a code with <code>pauli_exact</code> (both fidelity and <code>full_channel=True</code>), measure the exact true-vs-Pauli mismatch with <code>logical_channel</code>, restore exactness by twirling only the minimum subset from <code>minimal_twirl_set</code>, and see <code>PauliTwirlApproximationWarning</code> plus <code>method="exact_channel"</code> and Qiskit <code>SamplerV2</code> <code>method="aer_circuit"</code> verification in action.
+      </p>
+      <figure class="listing">
+        <figcaption>Check Steane under coherent X noise, twirl only the minimum 3 qubits <code>(0, 1, 2)</code>, and verify <code>gap == 1.0</code>.</figcaption>
+        <pre><code>import paulicert as pc
+
+steane = pc.get_preset_code("7-1-3-steane")
+noise = pc.CHANNEL_FAMILIES["coherent_x"](0.01)
+
+# 1. Check & measure before twirling
+cert = pc.pauli_exact(steane, noise)
+lc = pc.logical_channel(steane, noise)
+print(f"Before twirling : exact={cert.exact} | witnesses={cert.num_witnesses} | gap={lc.gap:.6f}")
+# Before twirling : exact=False | witnesses=7 | gap=2.933232
+
+# 2. Twirl only the provably minimal 3 qubits (0, 1, 2)
+ts = pc.minimal_twirl_set(steane, noise)
+pauli_ch = pc.pauli_channel(*pc.pauli_twirl(noise)[1:])
+twirled = [pauli_ch if q in ts.qubits else noise for q in range(steane.n)]
+cert_tw = pc.pauli_exact(steane, twirled)
+print(f"Qubits to twirl : {ts.qubits} ({len(ts.qubits)}/{steane.n} qubits, provably_minimal={ts.provably_minimal})")
+print(f"After twirling  : exact={cert_tw.exact} | witnesses={cert_tw.num_witnesses} | gap={pc.logical_channel(steane, twirled).gap:.6f}")
+# Qubits to twirl : (0, 1, 2) (3/7 qubits, provably_minimal=True)
+# After twirling  : exact=True | witnesses=0 | gap=1.000000</code></pre>
+      </figure>
+
+      <h2 id="nb-custom">2. Bring Your Own Code and Hardware Noise</h2>
+      <p>
+        <a href="https://github.com/moefqy/paulicert/blob/main/examples/02_custom_codes_and_hardware_noise.ipynb" target="_blank" rel="noopener"><code>examples/02_custom_codes_and_hardware_noise.ipynb</code></a> shows how to plug in your own stabilizers (<code>[[9, 1, 3]]</code> rotated surface code vs. XZZX deformation), per-qubit hardware T1/T2 <code>thermal_relaxation</code> calibration data, custom composite Qiskit <code>Kraus</code> channels, decoder comparisons (<code>min_weight</code>, <code>mpe</code>, <code>ml</code>), and physical-order Qiskit circuits.
+      </p>
+      <figure class="listing">
+        <figcaption>Certify a custom rotated surface code vs. its XZZX deformation under per-qubit hardware T1/T2 thermal relaxation.</figcaption>
+        <pre><code>import paulicert as pc
+
+surf = pc.from_pauli_list(
+    ["IIIIXXIXX", "XXIXXIIII", "IIIIIIXXI", "IXXIIIIII",
+     "IIIZZIZZI", "IZZIZZIII", "IIIIIZIIZ", "ZIIZIIIII"],
+    d=3,
+)
+xzzx = pc.deform_stabilizer_code(surf, {1: "H", 3: "H", 5: "H", 7: "H"})
+
+# Per-qubit T1/T2 (us) over a 1.0 us idle cycle
+t1 = [110, 95, 130, 85, 120, 105, 90, 140, 100]
+t2 = [80, 70, 95, 60, 85, 75, 65, 100, 72]
+hw_noise = [pc.thermal_relaxation(a, b, time=1.0) for a, b in zip(t1, t2)]
+
+for label, code in [("CSS ", surf), ("XZZX", xzzx)]:
+    cert = pc.pauli_exact(code, hw_noise)
+    lc = pc.logical_channel(code, hw_noise)
+    print(f"{label} -> exact={str(cert.exact):5s} | witnesses={cert.num_witnesses:2d} | gap={lc.gap:.5f}")
+# CSS  -> exact=False | witnesses=15 | gap=1.03149
+# XZZX -> exact=True  | witnesses= 0 | gap=1.00000</code></pre>
+      </figure>
+      <p>
+        <em>Note on Qiskit qubit order:</em> Explanations use textbook order (<code>q0</code> on the left: <code>q0 q1 &hellip; q8</code>), whereas Qiskit strings start <code>q0</code> on the <strong>right</strong> (<code>q8 &hellip; q1 q0</code>, so plaquette <code>{0, 1, 3, 4}</code> is written <code>"IIIIXXIXX"</code>; pass <code>qiskit_order=False</code> to <code>from_pauli_list</code> to supply left-to-right strings directly).
+      </p>
+
+      <h2 id="nb-qldpc">3. Scaling to Large qLDPC Codes (37 to 360+ Qubits)</h2>
+      <p>
+        <a href="https://github.com/moefqy/paulicert/blob/main/examples/03_qldpc_and_clifford_deformation.ipynb" target="_blank" rel="noopener"><code>examples/03_qldpc_and_clifford_deformation.ipynb</code></a> certifies custom HGP and bivariate bicycle qLDPC codes in milliseconds, demonstrates how XZZX Clifford deformation slashes twirling overhead (e.g. <code>50/108 &rarr; 2/108</code> and <code>174/360 &rarr; 4/360</code>), and computes the minimal <code>3/144</code> twirl set for inhomogeneous noise on the <code>[[144, 12, 12]]</code> gross code.
+      </p>
+      <figure class="listing">
+        <figcaption>XZZX deformation slashes the minimal twirl set on Bravyi et al.&rsquo;s <code>[[360, 12, &le;24]]</code> BB code from 174 to 4 qubits.</figcaption>
+        <pre><code>import paulicert as pc
+
+bb360 = pc.build_bivariate_bicycle_code(
+    30, 6, [(9, 0), (0, 1), (0, 2)], [(0, 3), (25, 0), (26, 0)], d=24
+)
+bb360_xzzx = pc.deform_stabilizer_code(bb360, "xzzx")
+noise = pc.CHANNEL_FAMILIES["coherent_z"](0.01)
+
+ts_css = pc.minimal_twirl_set(bb360, noise)
+ts_xzzx = pc.minimal_twirl_set(bb360_xzzx, noise)
+print(f"CSS  qubits to twirl: {ts_css.qubits} ({len(ts_css.qubits)}/360, provably_minimal={ts_css.provably_minimal})")
+print(f"XZZX qubits to twirl: {ts_xzzx.qubits} ({len(ts_xzzx.qubits)}/360, provably_minimal={ts_xzzx.provably_minimal})")
+# CSS  qubits to twirl: (0, 1, ..., 186, 187) (174/360, provably_minimal=True)
+# XZZX qubits to twirl: (0, 1, 6, 7) (4/360, provably_minimal=True)</code></pre>
+      </figure>
+
+      <h2 id="nb-under-hood">4. Under the Hood: Live Steane Syndrome Collisions &amp; 8-Run Sign Table</h2>
+      <p>
+        <a href="https://github.com/moefqy/paulicert/blob/main/examples/04_why_interference_happens.ipynb" target="_blank" rel="noopener"><code>examples/04_why_interference_happens.ipynb</code></a> is an under-the-hood statevector walkthrough that uses <code>compute_syndrome</code> to enumerate all 7 nonzero Steane Z-syndromes and colliding weight-2 X errors (<code>000110</code> &rarr; <code>IIIXIII</code>, <code>XXIIIII</code>, <code>IIXIIIX</code>, <code>IIIIXXI</code>), verifies exact 8-configuration Pauli-twirl sign cancellation on qubits <code>(0, 1, 2)</code> vs. <code>(0, 1, 3)</code>, and contrasts directly with <code>[[5, 1, 3]]</code> (zero pure-X syndrome collisions).
+      </p>
+
+      <h2 id="sweep">All Notebooks &amp; Benchmark Sweep</h2>
+      <div class="table-wrap">
+        <table class="booktabs">
+          <thead>
+            <tr><th>Artifact</th><th>Path</th><th>Best for</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Notebook 01</td><td><a href="https://github.com/moefqy/paulicert/blob/main/examples/01_check_measure_fix.ipynb" target="_blank" rel="noopener"><code>examples/01_check_measure_fix.ipynb</code></a></td><td>5-minute quickstart: <code>pauli_exact</code>, <code>logical_channel</code>, <code>minimal_twirl_set</code>, and automatic warnings.</td></tr>
+            <tr><td>Notebook 02</td><td><a href="https://github.com/moefqy/paulicert/blob/main/examples/02_custom_codes_and_hardware_noise.ipynb" target="_blank" rel="noopener"><code>examples/02_custom_codes_and_hardware_noise.ipynb</code></a></td><td>Custom codes (<code>[[9, 1, 3]]</code> surface vs. XZZX), per-qubit T1/T2 &amp; composite Kraus noise, decoders, Qiskit circuits.</td></tr>
+            <tr><td>Notebook 03</td><td><a href="https://github.com/moefqy/paulicert/blob/main/examples/03_qldpc_and_clifford_deformation.ipynb" target="_blank" rel="noopener"><code>examples/03_qldpc_and_clifford_deformation.ipynb</code></a></td><td>Large HGP &amp; BB qLDPC codes (<code>[[37]]</code>&ndash;<code>[[360]]</code>), XZZX twirl reduction, inhomogeneous <code>[[144]]</code> noise.</td></tr>
+            <tr><td>Notebook 04</td><td><a href="https://github.com/moefqy/paulicert/blob/main/examples/04_why_interference_happens.ipynb" target="_blank" rel="noopener"><code>examples/04_why_interference_happens.ipynb</code></a></td><td>Optional deep dive: prints all 7 Steane syndromes, colliding X errors, live 8-run sign table, and <code>[[5, 1, 3]]</code> contrast.</td></tr>
+            <tr><td>Benchmark sweep</td><td><a href="https://github.com/moefqy/paulicert/blob/main/benchmarks/gap_sweep.py" target="_blank" rel="noopener"><code>benchmarks/gap_sweep.py</code></a></td><td>Generates the 980-row <code>benchmarks/data/gap_sweep.csv</code> (<code>gap</code>, <code>full_channel_exact</code>, <code>choi_distance</code>) and figures.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <nav class="page-nav">
+        <a class="prev" href="benchmarks.html"><span class="nav-dir"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous</span>Benchmarks</a>
+        <a class="next" href="api-certify.html"><span class="nav-dir">Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>Certification</a>
+      </nav>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      &copy; 2026 paulicert by <a href="https://moefqy.com" target="_blank" rel="noopener">moefqy.com</a>. All rights reserved.
+    </div>
+  </footer>
+
+  <script defer src="assets/js/main.js"></script>
+</body>
+</html>
