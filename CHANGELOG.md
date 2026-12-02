@@ -5,6 +5,16 @@ All notable changes to `paulicert` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-02
+
+### Fixed
+
+- Pass simulator seeds directly via `qiskit_aer.primitives.SamplerV2(seed=...)` in
+  `method="aer_circuit"` so `qiskit-aer` 0.17.x on Python 3.10 does not pass duplicate
+  `seed_simulator` arguments to `AerBackend.run()`.
+- Upgrade GitHub Actions workflow steps to Node 24-native `actions/checkout@v5` and
+  `actions/setup-python@v6`.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

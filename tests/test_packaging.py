@@ -8,7 +8,7 @@ import paulicert
 # Verify package version and all exported symbols exist on paulicert.
 def test_version_and_exports_defined() -> None:
     """Verify package version and all exported symbols exist on paulicert."""
-    assert paulicert.__version__ == "0.1.0"
+    assert paulicert.__version__ == "0.1.1"
     for sym in paulicert.__all__:
         assert hasattr(paulicert, sym), f"Missing exported symbol: {sym}"
 

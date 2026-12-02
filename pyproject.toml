@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "paulicert"
-version = "0.1.0"
+version = "0.1.1"
 description = "Qiskit-native certification of the Pauli Twirl Approximation, minimal selective twirling, and exact logical channels for stabilizer and qLDPC codes."
 readme = "README.md"
 requires-python = ">=3.10"

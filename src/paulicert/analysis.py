@@ -350,10 +350,8 @@ def _simulate(
         sim_method = "density_matrix" if (code.n + code.k) <= 12 else "statevector"
         for i, (qc, dec) in enumerate(zip(qcs, decs, strict=True)):
             aer_sampler = AerSamplerV2(
-                options={
-                    "backend_options": {"method": sim_method},
-                    "run_options": {"seed_simulator": seed_i + i},
-                }
+                seed=seed_i + i,
+                options={"backend_options": {"method": sim_method}},
             )
             pub = aer_sampler.run([qc], shots=n_shots).result()[0]
             out[i] = _decode_aer_pub(

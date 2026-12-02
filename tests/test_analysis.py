@@ -312,10 +312,8 @@ def test_sampler_v2_incomplete_lut_exact_channel_probe_and_custom_domain() -> No
         steane, "depolarizing", [0.2], decoder=dec_w1, method="pauli_enumeration"
     )[0]
     custom_sampler = AerSamplerV2(
-        options={
-            "backend_options": {"method": "density_matrix"},
-            "run_options": {"seed_simulator": 9},
-        }
+        seed=9,
+        options={"backend_options": {"method": "density_matrix"}},
     )
     r_aer = block_logical_error_rate(
         steane,
@@ -487,10 +485,8 @@ def test_external_sampler_batches_all_sweep_points_in_single_run() -> None:
 
     c8 = get_preset_code("8-3-3-gottesman")
     aer_inner = AerSamplerV2(
-        options={
-            "backend_options": {"method": "density_matrix"},
-            "run_options": {"seed_simulator": 17},
-        }
+        seed=17,
+        options={"backend_options": {"method": "density_matrix"}},
     )
     spy = _SpySampler(aer_inner)
 

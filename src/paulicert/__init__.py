@@ -59,7 +59,7 @@ from paulicert.plotting import plot_logical_error_rates, plot_pauli_twirl, plot_
 try:
     __version__ = version("paulicert")
 except PackageNotFoundError:  # pragma: no cover
-    __version__ = "0.1.0"
+    __version__ = "0.1.1"
 
 __all__ = [
     "__version__",
